@@ -21,7 +21,7 @@ function svg(name) {
 
 export function renderBottomNav(activeRoute) {
   const items = NAV_ITEMS.map((item) => {
-    const active = activeRoute === item.route || (item.route === 'more' && ['settings', 'backup'].includes(activeRoute));
+    const active = activeRoute === item.route || (item.route === 'more' && ['settings', 'backup', 'purchases', 'invoices'].includes(activeRoute));
     return `
       <a href="#/${item.route}" class="nav-item ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}>
         ${svg(item.icon)}

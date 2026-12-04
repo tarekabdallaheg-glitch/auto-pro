@@ -5,7 +5,6 @@ import { escapeHtml } from '../../core/utilities.js';
 const FUTURE_ITEMS = [
   { label: 'العملاء والسيارات', phase: 3 },
   { label: 'الموردون', phase: 3 },
-  { label: 'المشتريات', phase: 2 },
   { label: 'الخزينة', phase: 3 },
   { label: 'المصروفات', phase: 3 },
   { label: 'التقارير', phase: 5 },
@@ -24,6 +23,8 @@ export function renderMore(root, { onLock }) {
       <h3 class="section-title">متاح الآن</h3>
       <ul class="list">
         <li><a class="list-row" href="#/settings"><span>الإعدادات</span><span class="chevron">‹</span></a></li>
+        <li><a class="list-row" href="#/purchases"><span>المشتريات والموردون</span><span class="chevron">‹</span></a></li>
+        <li><a class="list-row" href="#/invoices"><span>الفواتير والمرتجعات والطباعة</span><span class="chevron">‹</span></a></li>
         <li><a class="list-row" href="#/backup"><span>النسخ الاحتياطي والاستعادة</span><span class="chevron">‹</span></a></li>
       </ul>
       <h3 class="section-title">قريباً</h3>
@@ -37,8 +38,6 @@ export function renderMore(root, { onLock }) {
 }
 
 const PLACEHOLDERS = {
-  pos: { title: 'الكاشير', phase: 2, text: 'نظام البيع وإصدار الفواتير يُبنى في المرحلة الثانية، بعد اختبار المخزون والمشتريات.' },
-  inventory: { title: 'المخزون', phase: 2, text: 'إدارة الأصناف وحركات المخزون تُبنى في المرحلة الثانية.' },
   workshop: { title: 'الصيانة', phase: 4, text: 'أوامر الشغل وفواتير الصيانة تُبنى في المرحلة الرابعة.' },
 };
 

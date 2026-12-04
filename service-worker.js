@@ -5,7 +5,7 @@
 //
 // When you change ANY file in the shell, bump CACHE_VERSION so clients receive the new files.
 
-const CACHE_VERSION = 'auto-pro-v1.0.0';
+const CACHE_VERSION = 'auto-pro-v1.2.0';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -25,6 +25,20 @@ const APP_SHELL = [
   './src/modules/settings/settings-view.js',
   './src/modules/backup/backup-view.js',
   './src/modules/more/more-view.js',
+  './src/modules/inventory/stock-service.js',
+  './src/modules/inventory/products-service.js',
+  './src/modules/inventory/inventory-view.js',
+  './src/modules/pos/sales-service.js',
+  './src/modules/pos/pos-view.js',
+  './src/modules/purchases/purchases-service.js',
+  './src/modules/purchases/purchases-view.js',
+  './src/modules/invoices/invoice-printer.js',
+  './src/modules/invoices/invoices-view.js',
+  './src/modules/invoices/invoice-canvas.js',
+  './src/modules/invoices/pdf-writer.js',
+  './src/modules/invoices/bluetooth-printer.js',
+  './src/modules/invoices/invoice-actions.js',
+  './src/modules/customers/parties-service.js',
   './src/components/navigation/bottom-nav.js',
   './src/components/notifications/toast.js',
   './src/components/modals/confirm-modal.js',

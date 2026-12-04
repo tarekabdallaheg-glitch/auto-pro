@@ -12,10 +12,15 @@ import { renderDashboard } from './modules/dashboard/dashboard-view.js';
 import { renderSettings } from './modules/settings/settings-view.js';
 import { renderBackup } from './modules/backup/backup-view.js';
 import { renderMore, renderPlaceholder } from './modules/more/more-view.js';
+import { renderInventory } from './modules/inventory/inventory-view.js';
+import { renderPos } from './modules/pos/pos-view.js';
+import { renderPurchases } from './modules/purchases/purchases-view.js';
+import { renderInvoices } from './modules/invoices/invoices-view.js';
+import { ensureDefaultWarehouse } from './modules/inventory/stock-service.js';
 import { renderBottomNav } from './components/navigation/bottom-nav.js';
 import { showToast } from './components/notifications/toast.js';
 
-const ROUTES = ['dashboard', 'pos', 'inventory', 'workshop', 'more', 'settings', 'backup'];
+const ROUTES = ['dashboard', 'pos', 'inventory', 'workshop', 'more', 'settings', 'backup', 'purchases', 'invoices'];
 const AUTO_LOCK_CHECK_MS = 15_000;
 
 const state = {
@@ -88,6 +93,10 @@ async function renderShell(token) {
     else if (route === 'settings') await renderSettings(content, ctx);
     else if (route === 'backup') await renderBackup(content, ctx);
     else if (route === 'more') renderMore(content, ctx);
+    else if (route === 'inventory') await renderInventory(content, ctx);
+    else if (route === 'pos') await renderPos(content, ctx);
+    else if (route === 'purchases') await renderPurchases(content, ctx);
+    else if (route === 'invoices') await renderInvoices(content, ctx);
     else renderPlaceholder(content, route);
   } catch (err) {
     content.innerHTML = `<div class="banner banner-error" role="alert">${escapeHtml(friendlyErrorMessage(err))}</div>`;
@@ -166,6 +175,7 @@ async function boot() {
     state.db = createAppDatabase();
     await state.db.open();
     await seedDefaultSettings(state.db);
+    await ensureDefaultWarehouse(state.db);
     applyTheme(await getSetting(state.db, 'theme'));
   } catch (err) {
     return fatal(`فشل فتح قاعدة البيانات: ${friendlyErrorMessage(err)}`);

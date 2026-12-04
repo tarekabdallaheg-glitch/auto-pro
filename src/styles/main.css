@@ -79,6 +79,12 @@ html, body {
 
 body { padding-top: var(--safe-top); }
 
+/* Keep scrolled-to content from hiding under the sticky top bar. */
+html { scroll-padding-top: calc(var(--top-h) + var(--safe-top) + 12px); }
+
+/* Keep scrolled-to content clear of the sticky top bar and the bottom navigation. */
+html { scroll-padding-top: calc(var(--top-h) + var(--safe-top) + 12px); scroll-padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); }
+
 button, input, select { font: inherit; color: inherit; }
 
 .app-root { min-height: 100vh; }
@@ -401,6 +407,34 @@ input[type='file'] { width: 100%; color: var(--muted); }
 .toast-success { border-color: var(--good); }
 .toast-error { border-color: var(--danger); }
 .toast-hide { opacity: 0; }
+
+/* ---------- Phase 2 helpers ---------- */
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.inline-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 8px; }
+.inline-form input, .row-2 input, .row-2 select, textarea, .mini input {
+  width: 100%; min-height: 42px; padding: 8px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit;
+}
+textarea { min-height: 60px; }
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.totals-box { display: grid; gap: 6px; padding: 10px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.totals-box > div { display: flex; justify-content: space-between; gap: 8px; }
+.cart-row { display: grid; gap: 8px; }
+.cart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cart-controls { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.cart-controls .qty { min-width: 28px; text-align: center; font-weight: 700; }
+.mini { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.mini input { width: 90px; min-height: 38px; }
+.error-text { color: var(--danger); }
+.list-row { font-size: 14px; }
+details summary { cursor: pointer; padding: 6px 0; }
+.form-card details { margin-bottom: 4px; }
+input[type='search'] {
+  width: 100%; min-height: 46px; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit;
+}
+@media (max-width: 380px) { .row-2, .pay-grid, .inline-form { grid-template-columns: 1fr; } }
 
 @media (min-width: 600px) {
   .metric-grid { grid-template-columns: repeat(3, 1fr); }
