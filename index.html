@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1a2e" />
+  <meta name="description" content="AUTO PRO - Automotive Parts & Service Management" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>AUTO PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="src/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="src/assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="src/styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <div class="boot-splash" role="status">جارٍ تحميل AUTO PRO…</div>
+  </div>
+
+  <!-- Local libraries only. Nothing here is loaded from a CDN, so the app works offline. -->
+  <script src="src/assets/vendor/dexie.min.js"></script>
+  <script src="src/assets/vendor/jszip.min.js"></script>
+  <script type="module" src="src/app.js"></script>
+  <noscript>AUTO PRO يحتاج إلى تفعيل JavaScript.</noscript>
+</body>
+</html>
