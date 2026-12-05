@@ -17,11 +17,14 @@ import { seedDefaultSettings, setSetting } from '/src/core/settings.js';
 import { ensureDefaultWarehouse } from '/src/modules/inventory/stock-service.js';
 import { renderPhase3 } from '/src/modules/phase3/registry.js';
 import { renderPos } from '/src/modules/pos/pos-view.js';
+import { renderDashboard } from '/src/modules/dashboard/dashboard-view.js';
+import { renderBottomNav } from '/src/components/navigation/bottom-nav.js';
 import { buildInvoiceHtml } from '/src/modules/invoices/invoice-printer.js';
 import { loadInvoiceForOutput } from '/src/modules/invoices/invoice-actions.js';
 import { seed } from '/tests/screens/seed.mjs';
 
 const params = new URLSearchParams(location.search);
+document.documentElement.setAttribute('data-theme', params.get('theme') || 'light');
 const route = params.get('route') || 'phase3';
 const root = document.getElementById('app');
 
@@ -31,6 +34,16 @@ try {
   await seedDefaultSettings(db);
   await ensureDefaultWarehouse(db);
   if ((await db.products.count()) === 0) await seed(db);
+
+  if (!route.startsWith('invoice')) {
+    // The real app chrome, so a screenshot shows the screen as the cashier meets it.
+    root.insertAdjacentHTML('beforebegin', `
+      <header class="topbar">
+        <div class="topbar-brand"><span class="brand-mark-sm" aria-hidden="true">AP</span><span>AUTO PRO</span></div>
+        <button type="button" class="icon-btn" aria-label="قفل التطبيق">🔒</button>
+      </header>`);
+    document.body.insertAdjacentHTML('beforeend', renderBottomNav(route === 'home' ? 'dashboard' : route));
+  }
 
   if (route.startsWith('invoice')) {
     // A paper preview: the real invoice HTML in an iframe sized to the paper, on a desk-grey page.
@@ -50,6 +63,8 @@ try {
     doc.open();
     doc.write(html);
     doc.close();
+  } else if (route === 'home') {
+    await renderDashboard(root, { db, navigate() {} });
   } else if (route === 'pos') {
     // The phase 2 cashier screen, with the phase 3 fixes.
     await renderPos(root, { db });

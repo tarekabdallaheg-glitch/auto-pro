@@ -37,6 +37,8 @@
   --metal: #5b7fa6;
   --gold: #c9a54a;
   --gold-soft: rgba(201, 165, 74, 0.16);
+  --accent: #c9a54a;
+  --accent-soft: rgba(201, 165, 74, 0.16);
   --primary: #3d6fa3;
   --primary-text: #ffffff;
   --good: #3fbf8f;
@@ -45,23 +47,26 @@
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Light (the shop default): white counters, navy chrome, gold only for money. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f6f9;
+  --bg: #eef1f6;
   --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --border: #d5dde8;
-  --text: #13233a;
-  --muted: #5b6b80;
-  --metal: #3d6fa3;
-  --gold: #a9822a;
-  --gold-soft: rgba(169, 130, 42, 0.12);
-  --primary: #1f4f82;
+  --surface-2: #f4f7fb;
+  --border: #dde4ee;
+  --text: #16202f;
+  --muted: #5f6f83;
+  --metal: #2f5d8f;
+  --gold: #8f6a12;
+  --gold-soft: rgba(143, 106, 18, 0.12);
+  --accent: #1f5f9e;
+  --accent-soft: rgba(31, 95, 158, 0.10);
+  --primary: #1f5f9e;
   --primary-text: #ffffff;
-  --good: #1f8a5f;
-  --warn: #b87a12;
-  --danger: #c03c3c;
-  --shadow: 0 6px 18px rgba(19, 35, 58, 0.10);
+  --good: #14804f;
+  --warn: #9a6403;
+  --danger: #bf3a2b;
+  --shadow: 0 1px 2px rgba(22, 32, 47, 0.05), 0 8px 20px rgba(22, 32, 47, 0.07);
 }
 
 * { box-sizing: border-box; }
@@ -140,11 +145,11 @@ button, input, select { font: inherit; color: inherit; }
   text-align: center;
 }
 .auth-card h2 { margin: 0 0 6px; font-size: 19px; }
-.step-label { color: var(--gold); margin: 8px 0; }
+.step-label { color: var(--accent); margin: 8px 0; }
 
 .pin-dots { display: flex; justify-content: center; gap: 12px; min-height: 22px; margin: 12px 0 16px; }
 .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--metal); }
-.dot.filled { background: var(--gold); border-color: var(--gold); }
+.dot.filled { background: var(--accent); border-color: var(--accent); }
 
 .keypad {
   display: grid;
@@ -217,8 +222,8 @@ button, input, select { font: inherit; color: inherit; }
   font-size: 12px;
   touch-action: manipulation;
 }
-.nav-item.is-active { color: var(--gold); }
-.nav-item.is-active svg { filter: drop-shadow(0 0 6px var(--gold-soft)); }
+.nav-item.is-active { color: var(--accent); }
+.nav-item.is-active svg { filter: drop-shadow(0 0 6px var(--accent-soft)); }
 
 /* ---------- Page & typography ---------- */
 .page-header h2 { margin: 4px 0 2px; font-size: 22px; }
@@ -226,7 +231,7 @@ button, input, select { font: inherit; color: inherit; }
 .section-title {
   margin: 22px 0 8px;
   font-size: 14px;
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 700;
 }
 .muted { color: var(--muted); }
@@ -288,7 +293,7 @@ input[type='file'] { width: 100%; color: var(--muted); }
   font-size: 15px;
   min-height: 44px;
 }
-.switch-row input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--gold); }
+.switch-row input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--accent); }
 
 .btn {
   display: inline-flex;
@@ -339,7 +344,7 @@ body:has(.pos-page) .content { max-width: 1180px; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.pos-searchbar:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.pos-searchbar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .pos-searchbar svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .pos-searchbar input { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 15px; padding: 12px 0; }
 .pos-searchbar input:focus { outline: none; }
@@ -354,7 +359,7 @@ body:has(.pos-page) .content { max-width: 1180px; }
 }
 .pos-cat-dot { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) 90% 58%); box-shadow: 0 0 6px hsl(var(--h) 90% 58% / 0.7); }
 .pos-cat-count { font-size: 11px; opacity: 0.75; }
-.pos-cat.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); font-weight: 700; }
+.pos-cat.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .pos-cat:active { transform: scale(0.97); }
 
 .pos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
@@ -442,7 +447,7 @@ body:has(.pos-page) .content { max-width: 1180px; }
   position: fixed; inset-inline: 0; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
   margin: 0 auto; width: max-content; max-width: calc(100% - 32px);
   display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px;
-  border: 1px solid var(--gold); background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--accent); background: var(--surface-2); color: var(--text);
   font: inherit; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; z-index: 5;
 }
 .pos-jump[hidden] { display: none; }
@@ -473,14 +478,14 @@ body:has(.pos-page) .content { max-width: 1180px; }
 .list-row small, .list-row .muted { display: block; }
 .list-row-disabled { color: var(--muted); cursor: default; }
 .list-button { font: inherit; }
-.chevron { color: var(--gold); font-size: 20px; }
+.chevron { color: var(--accent); font-size: 20px; }
 .badge {
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--gold);
-  color: var(--gold);
+  border: 1px solid var(--accent);
+  color: var(--accent);
   font-size: 12px;
-  background: var(--gold-soft);
+  background: var(--accent-soft);
   white-space: nowrap;
 }
 
@@ -512,7 +517,7 @@ body:has(.pos-page) .content { max-width: 1180px; }
   width: 100%;
   max-width: 380px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
@@ -635,7 +640,7 @@ input[type='search'] {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
 }
 .pos-quick-btn:active { transform: scale(0.96); }
-.pos-quick-btn.is-exact { grid-column: span 4; background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.pos-quick-btn.is-exact { grid-column: span 4; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .pos-quick-btn.is-clear { grid-column: span 4; min-height: 38px; font-weight: 400; color: var(--danger); }
 .pos-jump.is-away { display: none; }
 
@@ -658,3 +663,102 @@ input[type='search'] {
   background: linear-gradient(135deg, #2fcf8f, #159a6b); box-shadow: 0 8px 18px rgba(21, 154, 107, 0.4);
 }
 .pos-post:disabled { opacity: 0.6; }
+
+/* ---------- Light theme: the bright counter look ----------
+   White cards on a pale page, navy chrome, colour kept for the item tiles, the
+   payment methods and the pay button. Nothing glows. */
+:root[data-theme='light'] .topbar {
+  box-shadow: 0 1px 0 var(--border), 0 2px 10px rgba(22, 32, 47, 0.04);
+}
+:root[data-theme='light'] .bottom-nav {
+  box-shadow: 0 -1px 0 var(--border), 0 -2px 10px rgba(22, 32, 47, 0.04);
+}
+:root[data-theme='light'] .pos-panel {
+  background: #fff; box-shadow: var(--shadow);
+}
+
+/* Item tiles: white card, vivid icon badge, price in the item's own colour. */
+:root[data-theme='light'] .pos-tile {
+  color: var(--text);
+  border-color: hsl(var(--h) 40% 84%);
+  background: linear-gradient(180deg, #fff, hsl(var(--h) 70% 98%));
+  box-shadow: 0 1px 2px rgba(22, 32, 47, 0.06), 0 6px 14px hsl(var(--h) 40% 40% / 0.10);
+}
+:root[data-theme='light'] .pos-tile:hover {
+  filter: none;
+  border-color: hsl(var(--h) 55% 62%);
+  box-shadow: 0 2px 4px rgba(22, 32, 47, 0.08), 0 10px 22px hsl(var(--h) 45% 40% / 0.18);
+}
+:root[data-theme='light'] .pos-tile:active { transform: scale(0.97); }
+:root[data-theme='light'] .pos-tile.is-added {
+  border-color: hsl(var(--h) 60% 55%);
+  box-shadow: 0 0 0 3px rgba(20, 128, 79, 0.22), 0 6px 14px hsl(var(--h) 45% 40% / 0.14);
+}
+:root[data-theme='light'] .pos-tile-icon {
+  box-shadow: 0 4px 10px hsl(var(--h) 65% 45% / 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+:root[data-theme='light'] .pos-tile-code { color: var(--muted); }
+:root[data-theme='light'] .pos-tile-price { color: hsl(var(--h) 55% 32%); }
+:root[data-theme='light'] .pos-tile .pos-stock { color: var(--muted); background: rgba(22, 32, 47, 0.06); }
+:root[data-theme='light'] .pos-tile .pos-stock.is-out { color: var(--danger); background: rgba(191, 58, 43, 0.10); }
+:root[data-theme='light'] .pos-cat-dot { box-shadow: none; }
+
+/* Cart lines: white card with a hint of the item's colour. */
+:root[data-theme='light'] .pos-cart-row {
+  border-color: hsl(var(--h) 40% 86%);
+  background: linear-gradient(180deg, #fff, hsl(var(--h) 65% 98%));
+}
+:root[data-theme='light'] .pos-step {
+  background: #fff; border-color: hsl(var(--h) 40% 82%); color: var(--text);
+}
+:root[data-theme='light'] .pos-step:active { background: hsl(var(--h) 70% 95%); }
+:root[data-theme='light'] .pos-remove { background: #fff; }
+:root[data-theme='light'] .pos-line-total strong { color: hsl(var(--h) 55% 32%); }
+
+/* Payment methods: quiet cards until picked, then the method's own colour. */
+:root[data-theme='light'] .pos-method {
+  color: var(--text);
+  border-color: hsl(var(--h) 35% 85%);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22, 32, 47, 0.05);
+}
+:root[data-theme='light'] .pos-method-icon { background: hsl(var(--h) 80% 96%); }
+:root[data-theme='light'] .pos-method-amount { color: hsl(var(--h) 50% 36%); }
+:root[data-theme='light'] .pos-method.is-on {
+  color: #fff;
+  border-color: hsl(var(--h) 62% 40%);
+  background: linear-gradient(160deg, hsl(var(--h) 65% 47%), hsl(var(--h) 68% 36%));
+  box-shadow: 0 6px 16px hsl(var(--h) 65% 38% / 0.32);
+}
+:root[data-theme='light'] .pos-method.is-on .pos-method-icon { background: rgba(255, 255, 255, 0.24); }
+:root[data-theme='light'] .pos-method.is-on .pos-method-amount { color: rgba(255, 255, 255, 0.92); }
+
+/* The pay bar sits on the white card and carries the money. */
+:root[data-theme='light'] .pos-post-bar {
+  background: #fff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -12px 14px -14px rgba(22, 32, 47, 0.35);
+}
+:root[data-theme='light'] .pos-post {
+  background: linear-gradient(135deg, #17a55f, #0c7a45);
+  box-shadow: 0 6px 16px rgba(12, 122, 69, 0.28);
+}
+:root[data-theme='light'] .pos-change { background: rgba(20, 128, 79, 0.10); }
+:root[data-theme='light'] .pos-due { background: rgba(154, 100, 3, 0.10); }
+:root[data-theme='light'] .pos-quick-btn { background: #fff; }
+:root[data-theme='light'] .pos-quick-btn.is-exact { background: var(--accent-soft); }
+:root[data-theme='light'] .pos-jump { background: #fff; }
+
+/* The cashier search sits in its own pill: the global search input border would double it up. */
+.pos-searchbar input[type='search'], .pos-searchbar input { border: 0; background: transparent; }
+
+/* Softer status banners on white. */
+:root[data-theme='light'] .banner-warning { background: #fff8e6; border-color: #dfae3c; }
+:root[data-theme='light'] .banner-error { background: #fdeeec; border-color: #d9705f; }
+:root[data-theme='light'] .banner-ok { background: #eaf7f0; border-color: #3aa97a; }
+
+/* A counter screen on a desktop can use the width: the metric dashboard spreads out. */
+@media (min-width: 1024px) {
+  .content:has(.metric-grid) { max-width: 1100px; }
+  .content:has(.metric-grid) .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
