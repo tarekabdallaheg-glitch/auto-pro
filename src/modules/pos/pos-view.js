@@ -174,6 +174,7 @@ export async function renderPos(root, { db }) {
             <span class="pos-cart-icon">${v.svg}</span>
             <strong class="pos-cart-name">${escapeHtml(l.name)}</strong>
             <span class="pos-cart-meta">
+              <span class="small muted pos-cart-code">${escapeHtml(prod?.code || '')}</span>
               <span class="pos-stock ${l.onHand > 0 ? '' : 'is-out'}">متاح ${l.onHand}</span>
               <button type="button" class="pos-remove" data-rm="${i}" aria-label="حذف">✕</button>
             </span>
