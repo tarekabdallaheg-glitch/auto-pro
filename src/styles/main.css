@@ -427,7 +427,9 @@ body:has(.pos-page) .content { max-width: 1180px; }
 .pos-cart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pos-cart-meta { display: inline-flex; align-items: center; gap: 6px; }
 .pos-cart-controls .mini input { width: 84px; }
-.pos-panel.is-idle .pos-checkout { display: none; }
+/* An empty cart puts the panel to sleep and the payment area goes away, but the after-sale
+   actions (PDF, WhatsApp, bluetooth prints) must stay on screen once a sale has posted. */
+.pos-panel.is-idle .pos-checkout > *:not(#pos-after) { display: none; }
 .pos-step {
   width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--surface); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
