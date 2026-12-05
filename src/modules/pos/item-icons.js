@@ -14,6 +14,7 @@ const DRAWINGS = {
   wiper: `<path ${S} d="M3 18.5C6 9 18 9 21 18.5"/><path ${S} d="M12 18.5L16.6 9.2"/><circle ${SOLID} cx="12" cy="18.5" r="1.4"/><path ${S} d="M5.8 6.2c3.8-2.6 8.6-2.6 12.4 0" opacity=".7"/>`,
   clutch: `<circle ${S} cx="12" cy="12" r="6.2"/><circle ${S} cx="12" cy="12" r="2.4"/><path ${S} d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>`,
   tool: `<path ${S} d="M14.5 6.2a4 4 0 0 0-5 5L4 16.7 7.3 20l5.5-5.5a4 4 0 0 0 5-5l-2.4 2.4-2.3-.6-.6-2.3z"/>`,
+  grid: `<rect ${S} x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect ${S} x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect ${S} x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect ${S} x="13.5" y="13.5" width="7" height="7" rx="1.7"/>`,
 };
 
 // [pattern, drawing, hue]. The first match wins, so "oil filter" is a filter, not oil.
@@ -34,6 +35,28 @@ function hueFromText(text) {
   let n = 0;
   for (const ch of String(text || '')) n += ch.codePointAt(0);
   return FALLBACK_HUES[n % FALLBACK_HUES.length];
+}
+
+// Category chips wear the same drawings and hues as the tiles. The tile rules match product
+// names, so the plural category names get their own list here (زيوت, فلاتر ...), and only
+// "الكل" and the accessories bucket need a drawing of their own.
+const CATEGORY_KINDS = [
+  [/^الكل$|^all$/i, 'grid', 45],
+  [/فلاتر|فلتر|filter/i, 'filter', 212],
+  [/زيوت|زيت|oil/i, 'oil', 38],
+  [/فرامل|تيل|فحمات|brake/i, 'brake', 4],
+  [/كهرب|بوج|شمع|spark|electric/i, 'spark', 275],
+  [/ميكانيك|دبرياج|كلتش|clutch|mechanic/i, 'clutch', 24],
+  [/بطار|battery/i, 'battery', 145],
+  [/سيور|سير|كاتين|belt/i, 'belt', 172],
+  [/مساح|wiper/i, 'wiper', 190],
+  [/إكسسوار|اكسسوار|accessor/i, 'tool', 330],
+];
+
+export function categoryVisual(label) {
+  const own = CATEGORY_KINDS.find(([re]) => re.test(label || ''));
+  if (!own) return itemVisual('', label || '');
+  return { kind: own[1], hue: own[2], svg: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${DRAWINGS[own[1]]}</svg>` };
 }
 
 // What to draw for one product. The name wins; the category name is the second clue.

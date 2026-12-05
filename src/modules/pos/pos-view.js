@@ -2,7 +2,7 @@
 import { escapeHtml, formatMoney, parseEgpToPiastres, friendlyErrorMessage } from '../../core/utilities.js';
 import { getAllSettings } from '../../core/settings.js';
 import { listProducts, findByBarcode } from '../inventory/products-service.js';
-import { itemVisual } from './item-icons.js';
+import { itemVisual, categoryVisual } from './item-icons.js';
 import { getOnHandMap } from '../inventory/stock-service.js';
 import { postSale, holdCart, listHeldCarts, resumeHeldCart, getSaleDetail } from './sales-service.js';
 import { listCustomers, createCustomer } from '../customers/parties-service.js';
@@ -230,10 +230,13 @@ export async function renderPos(root, { db }) {
   }
 
   function drawCategories() {
-    $('#pos-cats').innerHTML = categoryChips().map((c) => `
+    $('#pos-cats').innerHTML = categoryChips().map((c) => {
+      const v = categoryVisual(c.label);
+      return `
       <button type="button" class="pos-cat ${state.activeCat === c.id ? 'is-on' : ''}" data-cat="${escapeHtml(c.id)}">
-        <i class="pos-cat-dot" style="--h:${c.hue ?? 45}"></i><span>${escapeHtml(c.label)}</span><span class="pos-cat-count">${c.count}</span>
-      </button>`).join('');
+        <i class="pos-cat-dot" style="--h:${c.hue ?? 45}"></i><i class="pos-cat-icon" style="--h:${v.hue}">${v.svg}</i><span>${escapeHtml(c.label)}</span><span class="pos-cat-count">${c.count}</span>
+      </button>`;
+    }).join('');
   }
 
   function visibleProducts() {

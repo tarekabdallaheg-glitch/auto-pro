@@ -359,6 +359,8 @@ body:has(.pos-page) .content { max-width: 1180px; }
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 .pos-cat-dot { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) 90% 58%); box-shadow: 0 0 6px hsl(var(--h) 90% 58% / 0.7); }
+/* The chip mark beside the label is a desktop-only addition; phones keep the dot. */
+.pos-cat-icon { display: none; }
 .pos-cat-count { font-size: 11px; opacity: 0.75; }
 .pos-cat.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .pos-cat:active { transform: scale(0.97); }
@@ -867,6 +869,17 @@ input[type='search'] {
   body:has(.pos-page) .pos-head-icon svg { width: 21px; height: 21px; stroke-width: 2.1; }
   body:has(.pos-page) .pos-pill { min-width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); font-size: var(--pos-text-sm); }
   body:has(.pos-page) .pos-link { font-size: var(--pos-text-sm); }
+  /* Category chips carry a small colour badge with the same drawing as the tiles. */
+  body:has(.pos-page) .pos-cat-dot { display: none; }
+  body:has(.pos-page) .pos-cat-icon {
+    flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+    background: linear-gradient(145deg, hsl(var(--h) 95% 62%), hsl(calc(var(--h) + 28) 90% 46%));
+    box-shadow: 0 1px 3px hsl(var(--h) 60% 30% / 0.35);
+  }
+  body:has(.pos-page) .pos-cat-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+  body:has(.pos-page) .pos-cat { padding: 6px 7px; gap: 4px; font-size: 12.5px; flex: 0 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-cat > span:not(.pos-cat-count) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:has(.pos-page) .pos-cats { gap: 6px; }
   body:has(.pos-page) .pos-cart-empty { font-size: var(--pos-text-sm); }
   body:has(.pos-page) .pos-cart-row { padding: clamp(10px, 1vw, 14px); }
   body:has(.pos-page) .pos-cart-icon { width: clamp(36px, 3.2vw, 44px); height: clamp(36px, 3.2vw, 44px); border-radius: clamp(11px, 1vw, 14px); }
