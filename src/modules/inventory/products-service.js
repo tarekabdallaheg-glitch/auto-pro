@@ -64,11 +64,12 @@ export async function createProduct(db, input) {
     const code = await nextNumber(db, 'PRD', 'PRD', 5);
     const id = uuid();
     const now = nowIso();
+    const manualCost = Number.isInteger(input.costPiastres) && input.costPiastres >= 0 ? input.costPiastres : 0;
     await db.products.add({
       id, code, ...stripCompat(data),
       categoryId: await getOrCreateByName(db.categories, data.categoryName),
       brandId: await getOrCreateByName(db.brands, data.brandName),
-      avgCostPiastres: 0, lastPurchaseCostPiastres: 0,
+      avgCostPiastres: manualCost, lastPurchaseCostPiastres: manualCost,
       createdAt: now, updatedAt: now,
     });
     await writeCompatibility(db, id, data.compatibility);
@@ -83,8 +84,14 @@ export async function updateProduct(db, id, input) {
     const existing = await db.products.get(id);
     if (!existing) throw new Error('الصنف غير موجود.');
     await assertBarcodeFree(db, data.barcode, id);
+    const patch = { ...stripCompat(data) };
+    // A hand-typed purchase price is the cost used for profit until a purchase invoice recalculates it.
+    if (Number.isInteger(input.costPiastres) && input.costPiastres >= 0) {
+      patch.avgCostPiastres = input.costPiastres;
+      patch.lastPurchaseCostPiastres = input.costPiastres;
+    }
     await db.products.update(id, {
-      ...stripCompat(data),
+      ...patch,
       categoryId: await getOrCreateByName(db.categories, data.categoryName),
       brandId: await getOrCreateByName(db.brands, data.brandName),
       updatedAt: nowIso(),

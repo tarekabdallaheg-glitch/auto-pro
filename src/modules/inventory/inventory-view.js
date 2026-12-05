@@ -4,7 +4,7 @@ import { listProducts, createProduct, updateProduct, getProductDetail, adjustSto
 import { showToast } from '../../components/notifications/toast.js';
 
 const emptyForm = {
-  name: '', partNumber: '', barcode: '', categoryName: '', brandName: '', price: '', minStock: '0',
+  name: '', partNumber: '', barcode: '', categoryName: '', brandName: '', price: '', cost: '', minStock: '0',
   location: '', status: 'active', description: '', compat: '',
 };
 
@@ -38,6 +38,7 @@ export async function renderInventory(root, { db }) {
           <span class="small">
             ${escapeHtml(formatMoney(p.priceSalePiastres))}
             · <span class="${p.minStock > 0 && p.onHand <= p.minStock ? 'error-text' : ''}">مخزون ${p.onHand}</span>
+            ${(p.avgCostPiastres || 0) > 0 ? ` · <span class="muted">شراء ${escapeHtml(formatMoney(p.avgCostPiastres))} · ربح ${escapeHtml(formatMoney(p.priceSalePiastres - p.avgCostPiastres))}</span>` : ''}
             ${p.status === 'inactive' ? ' · موقوف' : ''}
           </span>
         </button></li>`).join('')
@@ -54,7 +55,8 @@ export async function renderInventory(root, { db }) {
         name: detail.name, partNumber: detail.partNumber || '', barcode: detail.barcode || '',
         categoryName: detail.categoryId ? (await db.categories.get(detail.categoryId))?.name || '' : '',
         brandName: detail.brandId ? (await db.brands.get(detail.brandId))?.name || '' : '',
-        price: (detail.priceSalePiastres / 100).toFixed(2), minStock: String(detail.minStock || 0),
+        price: (detail.priceSalePiastres / 100).toFixed(2),
+        cost: ((detail.avgCostPiastres || 0) / 100).toFixed(2), minStock: String(detail.minStock || 0),
         location: detail.location || '', status: detail.status, description: detail.description || '',
         compat: detail.compatibility.map((c) => [c.brand, c.model, c.year, c.engineType].filter(Boolean).join(' - ')).join('\n'),
       };
@@ -80,6 +82,8 @@ export async function renderInventory(root, { db }) {
           <label class="field"><span>سعر البيع (ج.م) *</span><input name="price" value="${escapeHtml(f.price)}" inputmode="decimal" /></label>
           <label class="field"><span>الحد الأدنى للمخزون</span><input name="minStock" value="${escapeHtml(f.minStock)}" inputmode="numeric" /></label>
         </div>
+        <label class="field"><span>سعر الشراء (ج.م)</span><input name="cost" value="${escapeHtml(f.cost)}" inputmode="decimal" /></label>
+        <p class="muted small" id="inv-cost-note">سعر الشراء اللي تكتبه هنا هو اللي بيتحسب عليه الربح. أول ما تعمل فاتورة شراء للصنف، البرنامج بيحسب المتوسط من الفواتير ويستخدمه بدل الرقم اليدوي.</p>
         <div class="row-2">
           <label class="field"><span>موقع التخزين</span><input name="location" value="${escapeHtml(f.location)}" maxlength="60" /></label>
           <label class="field"><span>الحالة</span>
@@ -106,12 +110,15 @@ export async function renderInventory(root, { db }) {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
       const price = parseEgpToPiastres(fd.get('price'));
+      const costRaw = String(fd.get('cost') || '').trim();
+      const cost = costRaw === '' ? 0 : parseEgpToPiastres(costRaw);
       const minStock = Number(fd.get('minStock') || 0);
       if (price === null) { $('#inv-error').textContent = 'سعر البيع غير صالح (مثال: 125.50).'; return; }
+      if (cost === null) { $('#inv-error').textContent = 'سعر الشراء غير صالح (مثال: 90.00).'; return; }
       const input = {
         name: fd.get('name'), partNumber: fd.get('partNumber'), barcode: fd.get('barcode'),
         categoryName: fd.get('categoryName'), brandName: fd.get('brandName'),
-        priceSalePiastres: price, minStock, location: fd.get('location'),
+        priceSalePiastres: price, costPiastres: cost, minStock, location: fd.get('location'),
         status: fd.get('status'), description: fd.get('description'),
         compatibility: String(fd.get('compat') || '').split('\n').filter(Boolean).map((line) => {
           const [brand = '', model = '', year = '', engineType = ''] = line.split(' - ').map((x) => x.trim());
