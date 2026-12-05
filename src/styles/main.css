@@ -926,6 +926,10 @@ input[type='search'] {
   body:has(.pos-page) .pos-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   body:has(.pos-page) .pos-quick-btn.is-exact,
   body:has(.pos-page) .pos-quick-btn.is-clear { grid-column: span 1; }
+  /* A wheel over one region stays in that region; nothing hands the scroll on. */
+  body:has(.pos-page) .pos-grid,
+  body:has(.pos-page) #pos-cart,
+  body:has(.pos-page) .pos-checkout { overscroll-behavior: contain; }
   body:has(.pos-page) .pos-actions,
   body:has(.pos-page) #pos-held,
   body:has(.pos-page) #pos-after { flex: 0 0 auto; }
