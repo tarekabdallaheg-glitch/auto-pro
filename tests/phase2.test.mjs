@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { freshDb, dropDb } from './helpers.mjs';
 import { createProduct, updateProduct, listProducts, adjustStockToCount, findByBarcode } from '../src/modules/inventory/products-service.js';
 import { weightedAverage, getTotalOnHand, ensureDefaultWarehouse, DEFAULT_WAREHOUSE_ID } from '../src/modules/inventory/stock-service.js';
+import { buildInvoiceHtml } from '../src/modules/invoices/invoice-printer.js';
 import { postSale, returnSaleItems, cancelSale, holdCart, resumeHeldCart, listHeldCarts, listInvoices, getSaleDetail } from '../src/modules/pos/sales-service.js';
 import { postPurchase, paySupplier } from '../src/modules/purchases/purchases-service.js';
 import { createCustomer, createSupplier } from '../src/modules/customers/parties-service.js';
@@ -238,5 +239,57 @@ test('product list shows on-hand per product and search works on name, code, par
     assert.equal((await listProducts(db, 'PRD-00001')).length, 1);
     assert.equal((await listProducts(db, '6221000001')).length, 1);
     assert.equal((await listProducts(db, 'لا يوجد')).length, 0);
+  } finally { await dropDb(db); }
+});
+
+test('cash above the total: the sale keeps the net and stores the cash paid and the change', async () => {
+  const { db, filterId, supplierId } = await setup();
+  try {
+    await postPurchase(db, { supplierId, lines: [{ productId: filterId, qty: 10, unitCostPiastres: 1200 }], paidPiastres: 12000 });
+    const s = await postSale(db, {
+      lines: [{ productId: filterId, qty: 2, unitPricePiastres: 2000 }],
+      payments: [{ method: 'cash', amountPiastres: 4000 }],
+      cashReceivedPiastres: 5000,
+    });
+    const sale = await db.sales.get(s.saleId);
+    assert.equal(sale.totalPiastres, 4000);
+    assert.equal(sale.paidPiastres, 4000, 'paid stays the net so returns and reports do not move');
+    assert.equal(sale.duePiastres, 0);
+    assert.equal(sale.cashReceivedPiastres, 5000, 'what the customer handed over');
+    assert.equal(sale.changePiastres, 1000, 'the change given back');
+    const ins = (await db.cashTransactions.toArray()).filter((c) => c.refId === s.saleId);
+    assert.deepEqual(ins.map((c) => c.amountPiastres), [4000], 'the drawer still counts the net');
+    const items = await db.saleItems.where('saleId').equals(s.saleId).toArray();
+    const html = buildInvoiceHtml({ ...sale, items }, {}, 'a4');
+    assert.match(html, /<span>المدفوع<\/span><span>50\.00/, 'the invoice shows the 5,000 handed over');
+    assert.match(html, /<span>الباقي<\/span><span>10\.00/, 'and the 1,000 change beside it');
+    assert.doesNotMatch(html, /المدفوع نقداً/, 'no extra cash line: two lines only');
+  } finally { await dropDb(db); }
+});
+
+test('a sale without change prints no cash/change lines and stores zeros', async () => {
+  const { db, filterId, supplierId } = await setup();
+  try {
+    await postPurchase(db, { supplierId, lines: [{ productId: filterId, qty: 10, unitCostPiastres: 1200 }], paidPiastres: 12000 });
+    const s = await postSale(db, { lines: [{ productId: filterId, qty: 1, unitPricePiastres: 2000 }], payments: [{ method: 'cash', amountPiastres: 2000 }] });
+    const sale = await db.sales.get(s.saleId);
+    assert.equal(sale.cashReceivedPiastres, 2000);
+    assert.equal(sale.changePiastres, 0);
+    const items = await db.saleItems.where('saleId').equals(s.saleId).toArray();
+    const html = buildInvoiceHtml({ ...sale, items }, {}, 'a4');
+    assert.match(html, /<span>المدفوع<\/span><span>20\.00/, 'no change: the paid line stays the net');
+    assert.doesNotMatch(html, /<span>الباقي<\/span>/);
+  } finally { await dropDb(db); }
+});
+
+test('cash received below the recorded cash payment is refused', async () => {
+  const { db, filterId, supplierId } = await setup();
+  try {
+    await postPurchase(db, { supplierId, lines: [{ productId: filterId, qty: 10, unitCostPiastres: 1200 }], paidPiastres: 12000 });
+    await assert.rejects(postSale(db, {
+      lines: [{ productId: filterId, qty: 1, unitPricePiastres: 2000 }],
+      payments: [{ method: 'cash', amountPiastres: 2000 }],
+      cashReceivedPiastres: 1500,
+    }), /أقل من صافي النقد/);
   } finally { await dropDb(db); }
 });

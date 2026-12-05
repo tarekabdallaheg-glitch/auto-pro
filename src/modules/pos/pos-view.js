@@ -357,7 +357,9 @@ export async function renderPos(root, { db }) {
     if (!state.cart.length) { showToast('السلة فارغة.', 'error'); return; }
     const payments = METHODS.map(([k]) => ({ method: k, amountPiastres: parseEgpToPiastres(state.payments[k]) ?? 0 }))
       .filter((p) => p.amountPiastres > 0);
-    // Cash handed over beyond the total is change: record only what the shop keeps.
+    // Cash handed over beyond the total is change: record only what the shop keeps, and keep the
+    // cash the customer actually handed over so the invoice and the drawer can show it.
+    const cashEnteredPiastres = payments.find((p) => p.method === 'cash')?.amountPiastres ?? 0;
     const excess = payments.reduce((a, p) => a + p.amountPiastres, 0) - totals().subtotal;
     if (excess > 0) {
       const cash = payments.find((p) => p.method === 'cash');
@@ -373,6 +375,7 @@ export async function renderPos(root, { db }) {
         lines: state.cart.map((l) => ({ productId: l.productId, qty: l.qty, unitPricePiastres: l.unitPrice, discountPiastres: l.discount })),
         customerId: state.customerId || null,
         payments,
+        cashReceivedPiastres: cashEnteredPiastres,
         clientRequestId: state.requestId,
       });
       showToast(res.duplicate ? 'هذه الفاتورة مسجلة بالفعل' : `تم اعتماد ${res.serial}`, 'success');

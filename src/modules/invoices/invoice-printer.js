@@ -61,8 +61,14 @@ export function buildInvoiceHtml(sale, settings, paper = 'a4') {
     </tr>`).join('');
   const original = sale.originalTotalPiastres ?? sale.totalPiastres;
   const returned = sale.returnedPiastres || 0;
-  const payList = sale.payments || [];
-  const paySummary = payList.length ? payList.map((p) => METHOD_LABEL[p.method] || p.method).join(' + ') : '—';
+  const payRows = sale.payments || [];
+  // When change was given, the cash line shows what the customer handed over, so it agrees with
+  // the المدفوع line above it; a lone cash row would only repeat that line, so it is dropped.
+  const showPayRows = !(payRows.length === 1 && payRows[0].method === 'cash' && sale.changePiastres > 0);
+  const payList = !showPayRows ? [] : payRows.map((p) => (p.method === 'cash' && sale.changePiastres > 0 && sale.cashReceivedPiastres
+    ? { ...p, amountPiastres: sale.cashReceivedPiastres }
+    : p));
+  const paySummary = payRows.length ? payRows.map((p) => METHOD_LABEL[p.method] || p.method).join(' + ') : '—';
   const cancelled = sale.status === 'cancelled'
     ? `<p class="stamp">ملغاة - السبب: ${escapeHtml(sale.cancelReason || '')}</p>` : '';
   const contact = [settings.businessPhone, settings.businessAddress].filter(Boolean).map((v) => escapeHtml(v)).join(' · ');
@@ -134,7 +140,8 @@ export function buildInvoiceHtml(sale, settings, paper = 'a4') {
     <div><span>الإجمالي قبل المرتجعات</span><span>${escapeHtml(formatMoney(original))}</span></div>
     ${returned ? `<div><span>المرتجع</span><span>${escapeHtml(formatMoney(returned))}</span></div>` : ''}
     <div class="net"><span>الصافي</span><span>${escapeHtml(formatMoney(sale.totalPiastres))}</span></div>
-    <div><span>المدفوع</span><span>${escapeHtml(formatMoney(sale.paidPiastres || 0))}</span></div>
+    <div><span>المدفوع</span><span>${escapeHtml(formatMoney(sale.changePiastres > 0 ? (sale.cashReceivedPiastres || sale.paidPiastres || 0) : (sale.paidPiastres || 0)))}</span></div>
+    ${sale.changePiastres > 0 ? `<div><span>الباقي</span><span>${escapeHtml(formatMoney(sale.changePiastres))}</span></div>` : ''}
     <div><span>المتبقي (آجل)</span><span>${escapeHtml(formatMoney(sale.duePiastres || 0))}</span></div>
     ${payList.map((p) => `<div class="muted"><span>${escapeHtml(METHOD_LABEL[p.method] || p.method)}</span><span>${escapeHtml(formatMoney(p.amountPiastres))}</span></div>`).join('')}
   </div>

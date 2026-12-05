@@ -55,9 +55,11 @@ export async function renderShifts(root, { db }) {
         <p class="small">بدأت ${escapeHtml(formatDateTime(shift.openedAt))}${shift.cashier ? ` - ${escapeHtml(shift.cashier)}` : ''}</p>
       </div>
       ${stats([
-        { label: 'النقدية المتوقعة في الدرج', value: `${egp(totals.expectedCashPiastres)}`, tone: 'gold' },
+        { label: 'المبيعات', value: `${egp(totals.salesTotalPiastres)}` },
+        { label: 'الكاش اللي دخل', value: `${egp(totals.cashReceivedPiastres)}` },
+        { label: 'الباقي اللي خرج', value: `${egp(totals.changePiastres)}` },
+        { label: 'الصافي اللي المفروض يبقى في الدرج', value: `${egp(totals.expectedCashPiastres)}`, tone: 'gold' },
         { label: 'عدد الفواتير', value: String(totals.salesCount) },
-        { label: 'إجمالي المبيعات', value: `${egp(totals.salesTotalPiastres)}` },
         { label: 'مصروفات الوردية', value: `${egp(totals.expensesPiastres)}` },
       ])}
       <div class="card">
