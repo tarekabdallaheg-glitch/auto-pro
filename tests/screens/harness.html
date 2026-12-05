@@ -19,6 +19,7 @@ import { renderPhase3 } from '/src/modules/phase3/registry.js';
 import { renderPos } from '/src/modules/pos/pos-view.js';
 import { renderDashboard } from '/src/modules/dashboard/dashboard-view.js';
 import { renderBottomNav } from '/src/components/navigation/bottom-nav.js';
+import { renderMore } from '/src/modules/more/more-view.js';
 import { buildInvoiceHtml } from '/src/modules/invoices/invoice-printer.js';
 import { loadInvoiceForOutput } from '/src/modules/invoices/invoice-actions.js';
 import { seed } from '/tests/screens/seed.mjs';
@@ -63,6 +64,8 @@ try {
     doc.open();
     doc.write(html);
     doc.close();
+  } else if (route === 'more') {
+    renderMore(root, { onLock() {} });
   } else if (route === 'home') {
     await renderDashboard(root, { db, navigate() {} });
   } else if (route === 'pos') {

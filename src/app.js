@@ -37,7 +37,7 @@ const appEl = () => document.getElementById('app');
 
 function currentRoute() {
   const name = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
-  return ROUTES.includes(name) ? name : 'dashboard';
+  return ROUTES.includes(name) ? name : 'pos';
 }
 
 function fatal(message) {

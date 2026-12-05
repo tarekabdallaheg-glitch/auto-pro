@@ -769,3 +769,18 @@ input[type='search'] {
   color: #f7d488;
   border-color: rgba(247, 212, 136, 0.55);
 }
+
+/* المزيد: a launcher grid for the screens the bar has no room for. */
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) { .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.more-tile {
+  display: grid; gap: 8px; justify-items: center; text-align: center; text-decoration: none;
+  padding: 16px 10px; border-radius: var(--radius); color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.more-tile:active { transform: scale(0.98); }
+.more-tile-icon {
+  width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.more-tile-label { font-size: 13px; font-weight: 700; line-height: 1.4; }
