@@ -5,7 +5,7 @@
 //
 // When you change ANY file in the shell, bump CACHE_VERSION so clients receive the new files.
 
-const CACHE_VERSION = 'auto-pro-v1.3.0';
+const CACHE_VERSION = 'auto-pro-v1.3.1';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 const APP_SHELL = [

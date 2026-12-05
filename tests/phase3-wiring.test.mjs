@@ -95,7 +95,8 @@ test('the four existing files are either all untouched or all wired', () => {
     assert.ok(files.app.includes('...PHASE3_ROUTES.map((r) => r.route)'));
     assert.ok(files.app.includes('renderPhase3(content, route, ctx)'));
     assert.ok(files.nav.includes('PHASE3_ROUTE_NAMES'));
-    assert.ok(files.sw.includes("CACHE_VERSION = 'auto-pro-v1.3.0'"));
+    // The cache version is bumped on every shell change, so match its shape, not one value.
+    assert.match(files.sw, /CACHE_VERSION = 'auto-pro-v\d+\.\d+\.\d+'/);
   }
 });
 
