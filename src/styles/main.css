@@ -336,7 +336,7 @@ body:has(.pos-page) .content { max-width: 1180px; }
   .pos-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; }
   /* The cart column keeps itself on screen and scrolls inside, so the pay button never leaves reach. */
   /* Stop the panel above the counter bar, so the total and the pay buttons are never behind it. */
-  .pos-panel { position: sticky; top: 10px; max-height: calc(100dvh - var(--nav-h) - var(--safe-bottom) - 34px); overflow-y: auto; }
+  .pos-panel { position: sticky; top: 10px; max-height: calc(100dvh - var(--nav-h) - var(--safe-bottom) - 164px); overflow-y: auto; }
   
 }
 
@@ -828,8 +828,8 @@ input[type='search'] {
     --pos-gap: clamp(8px, 0.8vw, 12px);
     --pos-pad: clamp(12px, 1.1vw, 16px);
     --pos-step: clamp(40px, 3.5vw, 48px);
-    --pos-icon: clamp(52px, 4.3vw, 64px);
-    --pos-tile-h: clamp(140px, 11.5vw, 175px);
+    --pos-icon: clamp(34px, 2.8vw, 40px);
+    --pos-tile-h: clamp(128px, 9.4vw, 150px);
     --pos-search: clamp(56px, 4.6vw, 66px);
     --pos-bar: clamp(56px, 5vw, 70px);
   }
@@ -841,19 +841,19 @@ input[type='search'] {
   body:has(.pos-page) .pos-head-count { font-size: var(--pos-text-sm); padding: clamp(5px, 0.45vw, 7px) clamp(12px, 1.1vw, 17px); }
 
   /* Category chips */
-  /* The chips get bigger with everything else, so on a wide screen they wrap onto a
-     second line instead of running off the edge behind a hidden scrollbar. */
-  body:has(.pos-page) .pos-cats { gap: var(--pos-gap); flex-wrap: wrap; overflow: visible; }
-  body:has(.pos-page) .pos-cat { font-size: var(--pos-text-sm); gap: clamp(6px, 0.55vw, 9px); padding: clamp(9px, 0.85vw, 13px) clamp(14px, 1.3vw, 19px); }
-  body:has(.pos-page) .pos-cat-dot { width: clamp(9px, 0.75vw, 11px); height: clamp(9px, 0.75vw, 11px); }
+  /* The chips stay on one line: a second line would push the whole grid down, so
+     they grow only as far as the row has room for. */
+  body:has(.pos-page) .pos-cats { gap: var(--pos-gap); flex-wrap: nowrap; overflow-x: auto; }
+  body:has(.pos-page) .pos-cat { font-size: clamp(12px, 1.02vw, 13.2px); gap: clamp(5px, 0.5vw, 8px); padding: clamp(8px, 0.7vw, 10px) clamp(10px, 0.95vw, 13px); }
+  body:has(.pos-page) .pos-cat-dot { width: clamp(8px, 0.7vw, 10px); height: clamp(8px, 0.7vw, 10px); }
   body:has(.pos-page) .pos-cat-count { font-size: var(--pos-text-xs); }
 
   /* Product tiles */
   body:has(.pos-page) .pos-grid { gap: var(--pos-gap); }
-  body:has(.pos-page) .pos-tile { padding: var(--pos-pad); min-height: var(--pos-tile-h); border-radius: clamp(18px, 1.6vw, 24px); gap: clamp(6px, 0.6vw, 10px); }
-  body:has(.pos-page) .pos-tile-icon { width: var(--pos-icon); height: var(--pos-icon); border-radius: clamp(16px, 1.5vw, 22px); }
-  body:has(.pos-page) .pos-tile-icon svg { width: clamp(32px, 3.2vw, 42px); height: clamp(32px, 3.2vw, 42px); }
-  body:has(.pos-page) .pos-tile-name { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-tile { padding: clamp(10px, 0.8vw, 12px); min-height: var(--pos-tile-h); border-radius: clamp(14px, 1.2vw, 18px); gap: clamp(3px, 0.4vw, 6px); }
+  body:has(.pos-page) .pos-tile-icon { width: var(--pos-icon); height: var(--pos-icon); border-radius: clamp(11px, 0.95vw, 14px); }
+  body:has(.pos-page) .pos-tile-icon svg { width: clamp(20px, 1.9vw, 25px); height: clamp(20px, 1.9vw, 25px); }
+  body:has(.pos-page) .pos-tile-name { font-size: var(--pos-text-md); min-height: 2.5em; }
   body:has(.pos-page) .pos-tile-code { font-size: var(--pos-text-xs); }
   body:has(.pos-page) .pos-tile-price { font-size: var(--pos-text-lg); }
   body:has(.pos-page) .pos-stock { font-size: var(--pos-text-xs); padding: clamp(3px, 0.3vw, 5px) clamp(8px, 0.8vw, 11px); }
@@ -894,4 +894,39 @@ input[type='search'] {
   body:has(.pos-page) .pos-exact, body:has(.pos-page) .pos-exactok, body:has(.pos-page) .pos-change, body:has(.pos-page) .pos-due, body:has(.pos-page) .pos-paid { font-size: var(--pos-text-sm); }
   body:has(.pos-page) .pos-change strong { font-size: clamp(20px, 2vw, 26px); }
   body:has(.pos-page) .pos-jump { font-size: var(--pos-text-sm); }
+}
+
+/* ---------- Cashier on a desktop: one screen, no page scroll ----------
+   The counter screen is the whole viewport: the header, the search and the
+   categories stay put, the tile grid scrolls inside its own box, and the cart
+   column keeps الإجمالي and the pay button at its foot. Nothing here reaches the
+   phone or the tablet-portrait layout. */
+@media (min-width: 900px) {
+  body:has(.pos-page) { overflow: hidden; }
+  body:has(.pos-page) .content {
+    height: calc(100dvh - var(--top-h) - var(--safe-top) - var(--nav-h) - var(--safe-bottom));
+    padding: 16px 14px 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body:has(.pos-page) .pos-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  body:has(.pos-page) .pos-header { flex: 0 0 auto; }
+  body:has(.pos-page) .pos-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+
+  /* Only the tiles scroll, and only inside their own box. */
+  body:has(.pos-page) .pos-catalog { display: flex; flex-direction: column; min-height: 0; }
+  body:has(.pos-page) .pos-catalog > * { flex: 0 0 auto; }
+  body:has(.pos-page) .pos-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
+  body:has(.pos-page) .pos-empty { flex: 0 0 auto; }
+
+  /* The cart column is a fixed height: the lines scroll, the money stays. */
+  body:has(.pos-page) .pos-panel { position: static; max-height: none; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  body:has(.pos-page) #pos-cart { flex: 1 1 30%; min-height: 96px; overflow-y: auto; }
+  body:has(.pos-page) .pos-checkout { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* The quick amounts fit on one line, which keeps the checkout shorter. */
+  body:has(.pos-page) .pos-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  body:has(.pos-page) .pos-quick-btn.is-exact,
+  body:has(.pos-page) .pos-quick-btn.is-clear { grid-column: span 1; }
+  body:has(.pos-page) .pos-actions,
+  body:has(.pos-page) #pos-held,
+  body:has(.pos-page) #pos-after { flex: 0 0 auto; }
 }
