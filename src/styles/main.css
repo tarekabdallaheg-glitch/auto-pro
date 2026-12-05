@@ -784,3 +784,30 @@ input[type='search'] {
   background: var(--accent-soft); color: var(--accent);
 }
 .more-tile-label { font-size: 13px; font-weight: 700; line-height: 1.4; }
+
+/* ---------- Desktop: the bar and المزيد are not phone-sized ----------
+   Same items, same order: a taller bar with real hit areas, centred instead of
+   stretched edge to edge, and a tighter launcher grid with larger marks. */
+@media (min-width: 900px) {
+  :root { --nav-h: 80px; }
+  .bottom-nav {
+    display: flex; justify-content: center; align-items: stretch; gap: 6px;
+    padding: 0 16px; height: calc(var(--nav-h) + var(--safe-bottom));
+  }
+  .nav-item {
+    flex: 0 0 auto; flex-direction: row; gap: 10px;
+    min-width: 148px; padding: 0 20px; border-radius: 14px;
+    font-size: 15px; font-weight: 700;
+  }
+  .nav-item svg { width: 26px; height: 26px; }
+  .nav-item.is-active { background: var(--accent-soft); }
+  .nav-item.is-active svg { filter: none; }
+
+  /* The launcher page keeps one width, so the titles, the tiles and the rows line up. */
+  .content:has(.more-grid) { max-width: 720px; }
+  .more-grid { gap: 14px; }
+  .more-tile { padding: 22px 14px; gap: 12px; }
+  .more-tile-icon { width: 58px; height: 58px; border-radius: 17px; }
+  .more-tile-icon svg { width: 30px; height: 30px; }
+  .more-tile-label { font-size: 15px; }
+}
