@@ -330,8 +330,12 @@ body:has(.pos-page) .content { max-width: 1180px; }
 @container (min-width: 860px) {
   .pos-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; }
   /* The cart column keeps itself on screen and scrolls inside, so the pay button never leaves reach. */
-  .pos-panel { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; }
-  .pos-panel .pos-post { position: sticky; bottom: -1px; box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.55); }
+  .pos-panel { position: sticky; top: 10px; max-height: calc(100vh - 90px); overflow-y: auto; }
+  /* The pay button rides at the bottom of the cart column, on its own strip, so it never leaves reach. */
+  .pos-post-bar {
+    position: sticky; bottom: -2px; z-index: 2; background: var(--surface);
+    padding: 8px 0 8px; box-shadow: 0 -12px 16px -12px rgba(0, 0, 0, 0.6);
+  }
 }
 
 .pos-searchbar {

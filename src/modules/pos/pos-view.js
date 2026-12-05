@@ -63,7 +63,9 @@ export async function renderPos(root, { db }) {
             </div>
             <button type="button" class="btn btn-ghost btn-block pos-exact" id="pos-pay-exact">الباقي نقدًا</button>
             <div class="totals-box pos-totals" id="pos-totals"></div>
-            <button type="button" class="btn btn-primary btn-block pos-post" id="pos-post">اعتماد الفاتورة</button>
+            <div class="pos-post-bar">
+              <button type="button" class="btn btn-primary btn-block pos-post" id="pos-post">اعتماد الفاتورة</button>
+            </div>
             <div class="row-2">
               <button type="button" class="btn btn-ghost" id="pos-hold">تعليق الفاتورة</button>
               <button type="button" class="btn btn-ghost" id="pos-resume-toggle">المعلقة</button>
