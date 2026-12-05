@@ -1,4 +1,5 @@
 // Bottom navigation bar: the five primary destinations.
+import { PHASE3_ROUTE_NAMES } from '../../modules/phase3/registry.js';
 const ICONS = {
   home: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   pos: '<path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.6L5.2 3.8A1 1 0 0 0 4.2 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
@@ -21,7 +22,8 @@ function svg(name) {
 
 export function renderBottomNav(activeRoute) {
   const items = NAV_ITEMS.map((item) => {
-    const active = activeRoute === item.route || (item.route === 'more' && ['settings', 'backup', 'purchases', 'invoices'].includes(activeRoute));
+    const moreRoutes = ['settings', 'backup', 'purchases', 'invoices', ...PHASE3_ROUTE_NAMES];
+    const active = activeRoute === item.route || (item.route === 'more' && moreRoutes.includes(activeRoute));
     return `
       <a href="#/${item.route}" class="nav-item ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}>
         ${svg(item.icon)}

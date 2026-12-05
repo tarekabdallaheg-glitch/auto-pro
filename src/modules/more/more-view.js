@@ -1,14 +1,9 @@
 // "المزيد" menu and placeholder screens for modules that belong to later phases.
 // Placeholders contain no buttons or forms: nothing on them pretends to work.
 import { escapeHtml } from '../../core/utilities.js';
+import { PHASE3_ROUTES } from '../phase3/registry.js';
 
-const FUTURE_ITEMS = [
-  { label: 'العملاء والسيارات', phase: 3 },
-  { label: 'الموردون', phase: 3 },
-  { label: 'الخزينة', phase: 3 },
-  { label: 'المصروفات', phase: 3 },
-  { label: 'التقارير', phase: 5 },
-];
+const FUTURE_ITEMS = [];
 
 export function renderMore(root, { onLock }) {
   const future = FUTURE_ITEMS.map((i) => `
@@ -16,6 +11,9 @@ export function renderMore(root, { onLock }) {
       <span>${escapeHtml(i.label)}</span>
       <span class="badge">المرحلة ${i.phase}</span>
     </li>`).join('');
+
+  const phase3 = PHASE3_ROUTES.filter((r) => r.route !== 'phase3').map((r) => `
+    <li><a class="list-row" href="#/${r.route}"><span>${escapeHtml(r.title)}</span><span class="chevron">‹</span></a></li>`).join('');
 
   root.innerHTML = `
     <section class="page">
@@ -27,6 +25,8 @@ export function renderMore(root, { onLock }) {
         <li><a class="list-row" href="#/invoices"><span>الفواتير والمرتجعات والطباعة</span><span class="chevron">‹</span></a></li>
         <li><a class="list-row" href="#/backup"><span>النسخ الاحتياطي والاستعادة</span><span class="chevron">‹</span></a></li>
       </ul>
+      <h3 class="section-title">وحدات المرحلة الثالثة</h3>
+      <ul class="list">${phase3}</ul>
       <h3 class="section-title">قريباً</h3>
       <ul class="list">${future}</ul>
       <h3 class="section-title">الحساب</h3>
@@ -43,6 +43,9 @@ const PLACEHOLDERS = {
 
 export function renderPlaceholder(root, route) {
   const info = PLACEHOLDERS[route] || { title: 'قريباً', phase: '—', text: 'هذه الوحدة غير متاحة بعد.' };
+  const phase3 = PHASE3_ROUTES.filter((r) => r.route !== 'phase3').map((r) => `
+    <li><a class="list-row" href="#/${r.route}"><span>${escapeHtml(r.title)}</span><span class="chevron">‹</span></a></li>`).join('');
+
   root.innerHTML = `
     <section class="page page-center">
       <header class="page-header"><h2>${escapeHtml(info.title)}</h2></header>

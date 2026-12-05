@@ -5,7 +5,7 @@
 //
 // When you change ANY file in the shell, bump CACHE_VERSION so clients receive the new files.
 
-const CACHE_VERSION = 'auto-pro-v1.2.0';
+const CACHE_VERSION = 'auto-pro-v1.3.0';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -42,6 +42,28 @@ const APP_SHELL = [
   './src/components/navigation/bottom-nav.js',
   './src/components/notifications/toast.js',
   './src/components/modals/confirm-modal.js',
+  './src/modules/phase3/common.js',
+  './src/modules/phase3/ui.js',
+  './src/modules/phase3/registry.js',
+  './src/modules/phase3/hub-view.js',
+  './src/modules/phase3/shifts-view.js',
+  './src/modules/phase3/cashier-view.js',
+  './src/modules/phase3/treasury-view.js',
+  './src/modules/phase3/expenses-view.js',
+  './src/modules/phase3/customers-view.js',
+  './src/modules/phase3/suppliers-view.js',
+  './src/modules/phase3/vehicles-view.js',
+  './src/modules/phase3/workshop-view.js',
+  './src/modules/phase3/reports-view.js',
+  './src/modules/shifts/shifts-service.js',
+  './src/modules/treasury/treasury-service.js',
+  './src/modules/expenses/expenses-service.js',
+  './src/modules/customers/customers-service.js',
+  './src/modules/suppliers/suppliers-service.js',
+  './src/modules/vehicles/vehicles-service.js',
+  './src/modules/workshop/workshop-service.js',
+  './src/modules/reports/reports-service.js',
+  './src/modules/pos/cashier-math.js',
   './src/styles/main.css',
   './src/assets/vendor/dexie.min.js',
   './src/assets/vendor/jszip.min.js',
