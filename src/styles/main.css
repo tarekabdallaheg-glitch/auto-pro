@@ -407,6 +407,8 @@ body:has(.pos-page) .content { max-width: 1180px; }
 }
 .pos-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pos-panel-head h3 { margin: 0; font-size: 15px; }
+/* The cart mark beside the heading is a desktop-only addition. */
+.pos-head-icon { display: none; }
 .pos-pill {
   display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px;
   border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: 12px; font-weight: 700;
@@ -860,7 +862,9 @@ input[type='search'] {
 
   /* Cart column */
   body:has(.pos-page) .pos-panel { padding: var(--pos-pad); gap: var(--pos-gap); }
-  body:has(.pos-page) .pos-panel-head h3 { font-size: var(--pos-text-lg); }
+  body:has(.pos-page) .pos-panel-head h3 { font-size: var(--pos-text-lg); display: flex; align-items: center; gap: 7px; }
+  body:has(.pos-page) .pos-head-icon { display: inline-grid; place-items: center; }
+  body:has(.pos-page) .pos-head-icon svg { width: 21px; height: 21px; stroke-width: 2.1; }
   body:has(.pos-page) .pos-pill { min-width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); font-size: var(--pos-text-sm); }
   body:has(.pos-page) .pos-link { font-size: var(--pos-text-sm); }
   body:has(.pos-page) .pos-cart-empty { font-size: var(--pos-text-sm); }
@@ -925,7 +929,7 @@ input[type='search'] {
      cut in half. */
   body:has(.pos-page) #pos-cart {
     --cart-line: 70px;
-    flex: 0 0 auto; height: calc(var(--cart-line) * 2 + 8px); overflow-y: auto;
+    flex: 0 0 auto; height: calc(var(--cart-line) * 3 + 16px); overflow-y: auto;
     grid-auto-rows: var(--cart-line); align-content: start;
     scroll-snap-type: y mandatory;
   }
@@ -960,7 +964,8 @@ input[type='search'] {
   body:has(.pos-page) .pos-checkout > .field[hidden] { display: none; }
   body:has(.pos-page) .pos-checkout > .field > select,
   body:has(.pos-page) .pos-checkout > .field > input { flex: 1 1 auto; min-width: 0; }
-  body:has(.pos-page) .pos-checkout > details { flex: 1 1 30%; min-width: 0; margin: 0; order: 2; }
+  body:has(.pos-page) .pos-checkout > details { display: none; }
+  body:has(.pos-page) .pos-checkout > label.field:has(#pos-customer) { display: none; }
   body:has(.pos-page) .pos-checkout > .field > select,
   body:has(.pos-page) .pos-checkout > .field > input { min-height: 42px; }
   body:has(.pos-page) .pos-checkout > #pos-after:empty { display: none; }
@@ -984,6 +989,12 @@ input[type='search'] {
   body:has(.pos-page) .pos-method-icon { grid-row: auto; width: 32px; height: 24px; }
   body:has(.pos-page) .pos-method-label { font-size: 13px; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body:has(.pos-page) .pos-method-amount { font-size: 11px; line-height: 1.1; min-height: 0; }
+  /* Tarek calls the card tile "فيزا". Renamed on the desktop cashier only, so the
+     phone stays byte-identical; the method key stays 'card'. */
+  body:has(.pos-page) .pos-method[data-method='card'] .pos-method-label { font-size: 0; }
+  body:has(.pos-page) .pos-method[data-method='card'] .pos-method-label::after { content: 'فيزا'; font-size: 13px; }
+  body:has(.pos-page) .pos-payfield[data-field-of='card'] > span { font-size: 0; }
+  body:has(.pos-page) .pos-payfield[data-field-of='card'] > span::after { content: 'المبلغ فيزا (ج.م)'; font-size: 14px; }
   /* One row of quick amounts: "المتبقي كله" takes two cells so its label fits. */
   body:has(.pos-page) .pos-quick { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   body:has(.pos-page) .pos-quick-btn { min-height: 38px; font-size: 13px; padding: 0 4px; }
@@ -1004,19 +1015,18 @@ input[type='search'] {
   body:has(.pos-page) .pos-post-bar { display: flex; align-items: center; gap: 10px; }
   body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
   body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
-  body:has(.pos-page) #pos-cart { height: var(--cart-line); }
-  body:has(.pos-page) .pos-checkout { gap: 4px; }
+  body:has(.pos-page) #pos-cart { height: calc(var(--cart-line) * 2 + 8px); }
+  body:has(.pos-page) .pos-checkout { gap: 3px; }
   body:has(.pos-page) .pos-checkout > .field > select,
   body:has(.pos-page) .pos-checkout > .field > input { height: 42px; min-height: 42px; padding: 6px 10px; }
   body:has(.pos-page) .pos-method { min-height: 46px; padding: 4px 6px; row-gap: 2px; }
   body:has(.pos-page) .pos-method-icon { width: 30px; height: 22px; }
   body:has(.pos-page) .pos-payfield > input { font-size: 22px; height: 44px; min-height: 44px; padding: 6px 10px; }
-  body:has(.pos-page) .pos-quick-btn { min-height: 34px; }
+  body:has(.pos-page) .pos-quick-btn { min-height: 32px; }
   body:has(.pos-page) .pos-post-bar { padding: 6px 0 4px; }
   body:has(.pos-page) .pos-totals { padding: 4px 6px; }
   body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: 24px; }
   body:has(.pos-page) .pos-post { min-height: 48px; font-size: 18px; padding: 6px 14px; }
-  body:has(.pos-page) .pos-checkout > .row-2 { flex: 1 1 60%; min-width: 0; }
+  body:has(.pos-page) .pos-checkout > .row-2 { flex: 1 1 100%; min-width: 0; }
   body:has(.pos-page) .pos-checkout > .row-2 .btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
-  body:has(.pos-page) .pos-checkout > details { flex: 1 1 34%; }
 }

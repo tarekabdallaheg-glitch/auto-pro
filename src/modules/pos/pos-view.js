@@ -10,6 +10,7 @@ import { buildInvoiceHtml, printHtml } from '../invoices/invoice-printer.js';
 import { loadInvoiceForOutput, savePdf, sharePdf, printBluetooth } from '../invoices/invoice-actions.js';
 import { showToast } from '../../components/notifications/toast.js';
 import { confirmModal } from '../../components/modals/confirm-modal.js';
+import { navIcon } from '../../components/navigation/bottom-nav.js';
 
 const METHODS = [['cash', 'نقدي'], ['card', 'بطاقة'], ['transfer', 'InstaPay'], ['wallet', 'محفظة']];
 const METHOD_HUE = { cash: 145, card: 212, transfer: 275, wallet: 24 };
@@ -52,7 +53,7 @@ export async function renderPos(root, { db }) {
 
         <aside class="pos-panel" id="pos-panel">
           <div class="pos-panel-head">
-            <h3>سلة البيع <span class="pos-pill" id="pos-cart-count">0</span></h3>
+            <h3><span class="pos-head-icon">${navIcon('pos', 20)}</span>سلة البيع <span class="pos-pill" id="pos-cart-count">0</span></h3>
             <button type="button" class="pos-link" id="pos-clear">إفراغ</button>
           </div>
           <ul class="list" id="pos-cart"></ul>
