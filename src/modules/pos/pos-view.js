@@ -2,6 +2,7 @@
 import { escapeHtml, formatMoney, parseEgpToPiastres, friendlyErrorMessage } from '../../core/utilities.js';
 import { getAllSettings } from '../../core/settings.js';
 import { listProducts, findByBarcode } from '../inventory/products-service.js';
+import { itemVisual } from './item-icons.js';
 import { getOnHandMap } from '../inventory/stock-service.js';
 import { postSale, holdCart, listHeldCarts, resumeHeldCart, getSaleDetail } from './sales-service.js';
 import { listCustomers, createCustomer } from '../customers/parties-service.js';
@@ -184,7 +185,7 @@ export async function renderPos(root, { db }) {
       counts.set(key, (counts.get(key) || 0) + 1);
     }
     const named = [...counts.keys()].filter(Boolean)
-      .map((id) => ({ id, label: state.catNames.get(id) || 'تصنيف', count: counts.get(id) }))
+      .map((id) => ({ id, label: state.catNames.get(id) || 'تصنيف', count: counts.get(id), hue: itemVisual(state.catalog.find((p) => p.categoryId === id)?.name, state.catNames.get(id)).hue }))
       .sort((a, b) => a.label.localeCompare(b.label, 'ar'));
     const chips = [{ id: 'all', label: 'الكل', count: state.catalog.length }, ...named];
     if (counts.has('')) chips.push({ id: 'none', label: 'بدون تصنيف', count: counts.get('') });
@@ -194,7 +195,7 @@ export async function renderPos(root, { db }) {
   function drawCategories() {
     $('#pos-cats').innerHTML = categoryChips().map((c) => `
       <button type="button" class="pos-cat ${state.activeCat === c.id ? 'is-on' : ''}" data-cat="${escapeHtml(c.id)}">
-        <span>${escapeHtml(c.label)}</span><span class="pos-cat-count">${c.count}</span>
+        <i class="pos-cat-dot" style="--h:${c.hue ?? 45}"></i><span>${escapeHtml(c.label)}</span><span class="pos-cat-count">${c.count}</span>
       </button>`).join('');
   }
 
@@ -209,16 +210,19 @@ export async function renderPos(root, { db }) {
 
   function drawGrid() {
     const rows = visibleProducts().slice(0, 200);
-    $('#pos-grid').innerHTML = rows.map((p) => `
-      <button type="button" class="pos-tile" data-add="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}">
+    $('#pos-grid').innerHTML = rows.map((p) => {
+      const v = itemVisual(p.name, state.catNames.get(p.categoryId));
+      return `
+      <button type="button" class="pos-tile" style="--h:${v.hue}" data-add="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}">
         <span class="pos-tile-top">
-          <span class="pos-tile-icon tone-${toneOf(p.categoryId)}">${escapeHtml([...p.name][0] || '?')}</span>
+          <span class="pos-tile-icon">${v.svg}</span>
           <span class="pos-stock ${p.onHand > 0 ? '' : 'is-out'}">${p.onHand > 0 ? `متاح ${p.onHand}` : 'خلص'}</span>
         </span>
         <span class="pos-tile-name">${escapeHtml(p.name)}</span>
         <span class="pos-tile-code">${escapeHtml(p.code || '')}</span>
         <span class="pos-tile-price">${escapeHtml(formatMoney(p.priceSalePiastres))}</span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
     $('#pos-grid-empty').hidden = rows.length > 0;
   }
 

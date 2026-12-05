@@ -30,6 +30,7 @@ const APP_SHELL = [
   './src/modules/inventory/inventory-view.js',
   './src/modules/pos/sales-service.js',
   './src/modules/pos/pos-view.js',
+  './src/modules/pos/item-icons.js',
   './src/modules/purchases/purchases-service.js',
   './src/modules/purchases/purchases-view.js',
   './src/modules/invoices/invoice-printer.js',
