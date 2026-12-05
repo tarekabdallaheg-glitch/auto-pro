@@ -335,7 +335,8 @@ body:has(.pos-page) .content { max-width: 1180px; }
 @container (min-width: 860px) {
   .pos-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; }
   /* The cart column keeps itself on screen and scrolls inside, so the pay button never leaves reach. */
-  .pos-panel { position: sticky; top: 10px; max-height: calc(100vh - 90px); overflow-y: auto; }
+  /* Stop the panel above the counter bar, so the total and the pay buttons are never behind it. */
+  .pos-panel { position: sticky; top: 10px; max-height: calc(100dvh - var(--nav-h) - var(--safe-bottom) - 34px); overflow-y: auto; }
   
 }
 
