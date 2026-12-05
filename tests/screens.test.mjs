@@ -259,5 +259,7 @@ test('phase 3 screens and the cashier', { skip, timeout: 180000 }, async (t) => 
     const cart = await screen.evaluate("document.querySelector('#pos-cart').innerText");
     assert.ok(cart.includes('متاح 3'), `the resumed line should show the live 3 on hand:\n${cart}`);
     assert.ok(!cart.includes('متاح 0'), `and never the stored zero:\n${cart}`);
+    const heldClosed = await screen.waitFor("getComputedStyle(document.querySelector('#pos-held')).display === 'none'", 4000);
+    assert.ok(heldClosed, 'the held-invoice list closes itself after the resume');
   });
 });
