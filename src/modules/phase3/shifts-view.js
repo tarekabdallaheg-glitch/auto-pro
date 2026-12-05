@@ -58,9 +58,10 @@ export async function renderShifts(root, { db }) {
         { label: 'المبيعات', value: `${egp(totals.salesTotalPiastres)}` },
         { label: 'الكاش اللي دخل', value: `${egp(totals.cashReceivedPiastres)}` },
         { label: 'الباقي اللي خرج', value: `${egp(totals.changePiastres)}` },
-        { label: 'الصافي اللي المفروض يبقى في الدرج', value: `${egp(totals.expectedCashPiastres)}`, tone: 'gold' },
-        { label: 'عدد الفواتير', value: String(totals.salesCount) },
         { label: 'مصروفات الوردية', value: `${egp(totals.expensesPiastres)}` },
+        { label: 'رصيد بداية الوردية', value: `${egp(shift.openingCashPiastres || 0)}` },
+        { label: 'عدد الفواتير', value: String(totals.salesCount) },
+        { label: 'الصافي اللي المفروض يبقى في الدرج', value: `${egp(totals.expectedCashPiastres)}`, tone: 'gold' },
       ])}
       <div class="card">
         <h3 class="section-title">حركة الخزائن</h3>

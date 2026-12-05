@@ -986,12 +986,14 @@ input[type='search'] {
   body:has(.pos-page) .pos-checkout > .pos-quick,
   body:has(.pos-page) .pos-checkout > .pos-post-bar { flex: 1 1 100%; }
   body:has(.pos-page) .pos-checkout > .btn { flex: 1 1 30%; min-height: 42px; order: 1; }
-  /* The money line is one row: the total on the right, the pay button on the left. */
-  body:has(.pos-page) .pos-post-bar { position: static; display: flex; align-items: center; gap: 10px; }
-  body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
-  body:has(.pos-page) .pos-post-bar .pos-totals > div { white-space: nowrap; }
+  /* The money line is one row: the total on the right, the pay button on the left. Two columns
+     that cannot touch, and labels that ellipsis instead of sliding under the button. */
+  body:has(.pos-page) .pos-post-bar { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals { min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-totals > div { white-space: nowrap; gap: 10px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals > div > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: clamp(20px, 1.9vw, 24px); }
-  body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-post { width: clamp(150px, 14vw, 195px); min-width: 0; white-space: nowrap; }
   body:has(.pos-page) .pos-methods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   /* Four narrow tiles: the icon sits above the name, so "InstaPay" fits inside
      its own tile instead of spilling over the next one. */

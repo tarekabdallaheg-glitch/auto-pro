@@ -161,10 +161,9 @@ export async function renderPos(root, { db }) {
     for (const line of state.cart) line.onHand = onHandMap.get(line.productId) || 0;
     const box = $('#pos-cart');
     if (!state.cart.length) {
-      box.innerHTML = `<li class="pos-cart-empty">
-        <span class="pos-cart-empty-icon">${SEARCH_ICON}</span>
-        <span>السلة فاضية. دوس على صنف من الشبكة عشان يضاف.</span>
-      </li>`;
+      // Empty means empty: the panel keeps its shape and shows nothing inside it. The lines
+      // appear only when a product tile is tapped.
+      box.innerHTML = '';
     } else {
       box.innerHTML = state.cart.map((l, i) => {
         const prod = state.catalog.find((c) => c.id === l.productId);
