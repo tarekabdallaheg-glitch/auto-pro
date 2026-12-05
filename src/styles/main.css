@@ -247,6 +247,14 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: var(--shadow);
 }
 .form-card { display: grid; gap: 12px; }
+/* Invoice output buttons live at the top of an open invoice and stay there while it scrolls. */
+.inv-actions {
+  position: sticky; top: calc(var(--top-h) + 4px); z-index: 3;
+  display: grid; gap: 8px; padding: 10px 0 12px; margin-bottom: 8px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--top-h) + 4px);
+}
+.inv-actions #out-status:empty { display: none; }
 .empty-state { text-align: center; color: var(--muted); }
 
 .metric-grid {
