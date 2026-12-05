@@ -1,0 +1,136 @@
+diff --git a/service-worker.js b/service-worker.js
+index 8648ff3..038159c 100644
+--- a/service-worker.js
++++ b/service-worker.js
+@@ -5,7 +5,7 @@
+ //
+ // When you change ANY file in the shell, bump CACHE_VERSION so clients receive the new files.
+ 
+-const CACHE_VERSION = 'auto-pro-v1.2.0';
++const CACHE_VERSION = 'auto-pro-v1.3.0';
+ const CACHE_NAME = `${CACHE_VERSION}`;
+ 
+ const APP_SHELL = [
+@@ -42,6 +42,28 @@ const APP_SHELL = [
+   './src/components/navigation/bottom-nav.js',
+   './src/components/notifications/toast.js',
+   './src/components/modals/confirm-modal.js',
++  './src/modules/phase3/common.js',
++  './src/modules/phase3/ui.js',
++  './src/modules/phase3/registry.js',
++  './src/modules/phase3/hub-view.js',
++  './src/modules/phase3/shifts-view.js',
++  './src/modules/phase3/cashier-view.js',
++  './src/modules/phase3/treasury-view.js',
++  './src/modules/phase3/expenses-view.js',
++  './src/modules/phase3/customers-view.js',
++  './src/modules/phase3/suppliers-view.js',
++  './src/modules/phase3/vehicles-view.js',
++  './src/modules/phase3/workshop-view.js',
++  './src/modules/phase3/reports-view.js',
++  './src/modules/shifts/shifts-service.js',
++  './src/modules/treasury/treasury-service.js',
++  './src/modules/expenses/expenses-service.js',
++  './src/modules/customers/customers-service.js',
++  './src/modules/suppliers/suppliers-service.js',
++  './src/modules/vehicles/vehicles-service.js',
++  './src/modules/workshop/workshop-service.js',
++  './src/modules/reports/reports-service.js',
++  './src/modules/pos/cashier-math.js',
+   './src/styles/main.css',
+   './src/assets/vendor/dexie.min.js',
+   './src/assets/vendor/jszip.min.js',
+diff --git a/src/app.js b/src/app.js
+index 3b4c91a..0c328c3 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -19,8 +19,10 @@ import { renderInvoices } from './modules/invoices/invoices-view.js';
+ import { ensureDefaultWarehouse } from './modules/inventory/stock-service.js';
+ import { renderBottomNav } from './components/navigation/bottom-nav.js';
+ import { showToast } from './components/notifications/toast.js';
++import { PHASE3_ROUTES, renderPhase3 } from './modules/phase3/registry.js';
+ 
+-const ROUTES = ['dashboard', 'pos', 'inventory', 'workshop', 'more', 'settings', 'backup', 'purchases', 'invoices'];
++const ROUTES = ['dashboard', 'pos', 'inventory', 'workshop', 'more', 'settings', 'backup', 'purchases', 'invoices',
++  ...PHASE3_ROUTES.map((r) => r.route)];
+ const AUTO_LOCK_CHECK_MS = 15_000;
+ 
+ const state = {
+@@ -97,6 +99,7 @@ async function renderShell(token) {
+     else if (route === 'pos') await renderPos(content, ctx);
+     else if (route === 'purchases') await renderPurchases(content, ctx);
+     else if (route === 'invoices') await renderInvoices(content, ctx);
++    else if (PHASE3_ROUTES.some((r) => r.route === route)) await renderPhase3(content, route, ctx);
+     else renderPlaceholder(content, route);
+   } catch (err) {
+     content.innerHTML = `<div class="banner banner-error" role="alert">${escapeHtml(friendlyErrorMessage(err))}</div>`;
+diff --git a/src/components/navigation/bottom-nav.js b/src/components/navigation/bottom-nav.js
+index 55730b2..14dada9 100644
+--- a/src/components/navigation/bottom-nav.js
++++ b/src/components/navigation/bottom-nav.js
+@@ -1,4 +1,5 @@
+ // Bottom navigation bar: the five primary destinations.
++import { PHASE3_ROUTE_NAMES } from '../../modules/phase3/registry.js';
+ const ICONS = {
+   home: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+   pos: '<path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.6L5.2 3.8A1 1 0 0 0 4.2 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
+@@ -21,7 +22,8 @@ function svg(name) {
+ 
+ export function renderBottomNav(activeRoute) {
+   const items = NAV_ITEMS.map((item) => {
+-    const active = activeRoute === item.route || (item.route === 'more' && ['settings', 'backup', 'purchases', 'invoices'].includes(activeRoute));
++    const moreRoutes = ['settings', 'backup', 'purchases', 'invoices', ...PHASE3_ROUTE_NAMES];
++    const active = activeRoute === item.route || (item.route === 'more' && moreRoutes.includes(activeRoute));
+     return `
+       <a href="#/${item.route}" class="nav-item ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}>
+         ${svg(item.icon)}
+diff --git a/src/modules/more/more-view.js b/src/modules/more/more-view.js
+index 2e9dfdc..9b06679 100644
+--- a/src/modules/more/more-view.js
++++ b/src/modules/more/more-view.js
+@@ -1,14 +1,9 @@
+ // "المزيد" menu and placeholder screens for modules that belong to later phases.
+ // Placeholders contain no buttons or forms: nothing on them pretends to work.
+ import { escapeHtml } from '../../core/utilities.js';
++import { PHASE3_ROUTES } from '../phase3/registry.js';
+ 
+-const FUTURE_ITEMS = [
+-  { label: 'العملاء والسيارات', phase: 3 },
+-  { label: 'الموردون', phase: 3 },
+-  { label: 'الخزينة', phase: 3 },
+-  { label: 'المصروفات', phase: 3 },
+-  { label: 'التقارير', phase: 5 },
+-];
++const FUTURE_ITEMS = [];
+ 
+ export function renderMore(root, { onLock }) {
+   const future = FUTURE_ITEMS.map((i) => `
+@@ -17,6 +12,9 @@ export function renderMore(root, { onLock }) {
+       <span class="badge">المرحلة ${i.phase}</span>
+     </li>`).join('');
+ 
++  const phase3 = PHASE3_ROUTES.filter((r) => r.route !== 'phase3').map((r) => `
++    <li><a class="list-row" href="#/${r.route}"><span>${escapeHtml(r.title)}</span><span class="chevron">‹</span></a></li>`).join('');
++
+   root.innerHTML = `
+     <section class="page">
+       <header class="page-header"><h2>المزيد</h2></header>
+@@ -27,6 +25,8 @@ export function renderMore(root, { onLock }) {
+         <li><a class="list-row" href="#/invoices"><span>الفواتير والمرتجعات والطباعة</span><span class="chevron">‹</span></a></li>
+         <li><a class="list-row" href="#/backup"><span>النسخ الاحتياطي والاستعادة</span><span class="chevron">‹</span></a></li>
+       </ul>
++      <h3 class="section-title">وحدات المرحلة الثالثة</h3>
++      <ul class="list">${phase3}</ul>
+       <h3 class="section-title">قريباً</h3>
+       <ul class="list">${future}</ul>
+       <h3 class="section-title">الحساب</h3>
+@@ -43,6 +43,9 @@ const PLACEHOLDERS = {
+ 
+ export function renderPlaceholder(root, route) {
+   const info = PLACEHOLDERS[route] || { title: 'قريباً', phase: '—', text: 'هذه الوحدة غير متاحة بعد.' };
++  const phase3 = PHASE3_ROUTES.filter((r) => r.route !== 'phase3').map((r) => `
++    <li><a class="list-row" href="#/${r.route}"><span>${escapeHtml(r.title)}</span><span class="chevron">‹</span></a></li>`).join('');
++
+   root.innerHTML = `
+     <section class="page page-center">
+       <header class="page-header"><h2>${escapeHtml(info.title)}</h2></header>
