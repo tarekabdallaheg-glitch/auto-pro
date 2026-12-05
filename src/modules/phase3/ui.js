@@ -11,6 +11,11 @@ export function money(piastres) {
   return value < 0 ? `<bdi dir="ltr">${text}</bdi>` : `<bdi>${text}</bdi>`;
 }
 
+// Money for the big metric values, e.g. "1,250.50" with thousands separators, like the tables.
+export function egp(piastres) {
+  return formatMoney(piastres || 0);
+}
+
 export function cell(value) {
   return escapeHtml(String(value ?? ''));
 }

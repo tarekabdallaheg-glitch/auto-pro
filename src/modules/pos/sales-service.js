@@ -34,6 +34,28 @@ function validatePayments(payments) {
   });
 }
 
+// Split a refund across the payment methods the customer actually used, so the money goes back the
+// way it came. `collected` is what is still refundable per method (already-returned money removed).
+// Leftover piastres go to the method with the largest remainder, so the parts always add up exactly.
+export function splitRefundByMethod(collected, amount) {
+  const total = Object.values(collected).reduce((a, v) => a + v, 0);
+  const out = {};
+  if (amount <= 0 || total <= 0) return out;
+  const entries = Object.entries(collected).filter(([, v]) => v > 0);
+  if (amount >= total) {
+    for (const [method, value] of entries) out[method] = value;
+    return out;
+  }
+  const shares = entries.map(([method, value]) => [method, Math.floor((value * amount) / total), (value * amount) % total, value]);
+  let left = amount - shares.reduce((a, s) => a + s[1], 0);
+  for (const share of [...shares].sort((a, b) => b[2] - a[2])) {
+    if (left <= 0) break;
+    if (share[1] < share[3]) { share[1] += 1; left -= 1; }
+  }
+  for (const [method, value] of shares) if (value > 0) out[method] = value;
+  return out;
+}
+
 // Post a sale. `clientRequestId` makes a double-tap harmless: the same request returns the same sale.
 export async function postSale(db, { lines, customerId = null, payments = [], note = null, clientRequestId = null }) {
   const cleanLines = validateLines(lines);
@@ -155,18 +177,44 @@ export async function returnSaleItems(db, saleId, items = [], { reason = '', can
       returnLines.push({ saleItemId: row.id, productName: row.productName, qty: req.qty, amountPiastres: amount });
     }
 
-    // Reduce what the customer still owes first; the rest is refunded in cash.
+    // Reduce what the customer still owes first; the rest goes back through the methods they paid with.
     const reduceDue = Math.min(refund, sale.duePiastres || 0);
     const cashOut = refund - reduceDue;
     if (reduceDue > 0) {
       const customer = await db.customers.get(sale.customerId);
       if (customer) await db.customers.update(customer.id, { balancePiastres: (customer.balancePiastres || 0) - reduceDue });
     }
+    // Refund through the methods the customer paid with. Older return rows recorded cash only.
+    const refunds = [];
     if (cashOut > 0) {
-      await db.cashTransactions.add({
-        id: uuid(), type: 'refund', direction: 'out', amountPiastres: cashOut, method: 'cash',
-        refType: 'sale', refId: saleId, description: `مرتجع ${sale.serial}`, createdAt: nowIso(),
-      });
+      const priorReturns = await db.salesReturns.where('saleId').equals(saleId).toArray();
+      const alreadyRefunded = {};
+      for (const r of priorReturns) {
+        if (Array.isArray(r.refunds) && r.refunds.length) {
+          for (const f of r.refunds) alreadyRefunded[f.method] = (alreadyRefunded[f.method] || 0) + f.amountPiastres;
+        } else {
+          alreadyRefunded.cash = (alreadyRefunded.cash || 0) + (r.amountPiastres || 0);
+        }
+      }
+      const stillRefundable = {};
+      for (const p of sale.payments || []) {
+        stillRefundable[p.method] = (stillRefundable[p.method] || 0) + p.amountPiastres;
+      }
+      for (const method of Object.keys(stillRefundable)) {
+        stillRefundable[method] -= alreadyRefunded[method] || 0;
+        if (stillRefundable[method] <= 0) delete stillRefundable[method];
+      }
+      const byMethod = splitRefundByMethod(stillRefundable, cashOut);
+      const allocated = Object.values(byMethod).reduce((a, v) => a + v, 0);
+      if (cashOut - allocated > 0) byMethod.cash = (byMethod.cash || 0) + (cashOut - allocated);
+      const createdAt = nowIso();
+      for (const [method, amountPiastres] of Object.entries(byMethod)) {
+        await db.cashTransactions.add({
+          id: uuid(), type: 'refund', direction: 'out', amountPiastres, method,
+          refType: 'sale', refId: saleId, description: `مرتجع ${sale.serial}`, createdAt,
+        });
+        refunds.push({ method, amountPiastres });
+      }
     }
 
     const allReturned = [...byId.values()].every((r) => r.qtyReturned === r.qty);
@@ -184,11 +232,11 @@ export async function returnSaleItems(db, saleId, items = [], { reason = '', can
     });
     await db.salesReturns.add({
       id: uuid(), saleId, amountPiastres: refund, reason: reason.trim() || null,
-      cancel, lines: returnLines, createdAt: nowIso(),
+      cancel, lines: returnLines, refunds, createdAt: nowIso(),
     });
     await logAudit(db, {
       action: cancel ? 'sale.cancelled' : 'sale.returned', entityType: 'sale', entityId: saleId,
-      details: { serial: sale.serial, refund, reduceDue, cashOut, reason: reason.trim() || null },
+      details: { serial: sale.serial, refund, reduceDue, cashOut, refunds, reason: reason.trim() || null },
     });
     return { refund, reduceDue, cashOut, status: newStatus };
   });

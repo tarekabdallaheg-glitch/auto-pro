@@ -6,7 +6,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   businessPhone: '',
   businessAddress: '',
   currency: 'EGP',
-  theme: 'dark', // 'dark' | 'light'
+  theme: 'light', // 'dark' | 'light'. The shop opens bright; dark stays in settings.
+  themeMigrated: false, // one-time move off the old dark default
   autoLockMinutes: 5, // 0 = never auto-lock
   openingCashPiastres: 0,
   autoBackupEnabled: true,
@@ -60,5 +61,5 @@ export function applyTheme(theme) {
   const value = ALLOWED_THEMES.includes(theme) ? theme : DEFAULT_SETTINGS.theme;
   document.documentElement.setAttribute('data-theme', value);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', value === 'light' ? '#f4f6f9' : '#0b1a2e');
+  if (meta) meta.setAttribute('content', value === 'light' ? '#eef1f6' : '#0b1a2e');
 }

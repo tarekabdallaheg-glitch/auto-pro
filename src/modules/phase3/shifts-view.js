@@ -3,7 +3,7 @@ import { escapeHtml, formatDateTime } from '../../core/utilities.js';
 import { getSetting } from '../../core/settings.js';
 import { getOpenShift, openShift, closeShift, getShiftTotals, listShifts } from '../shifts/shifts-service.js';
 import { METHOD_LABELS, METHODS } from './common.js';
-import { page, stats, money, amountField, textField, notifyOk, notifyError, piastresOrNull } from './ui.js';
+import { page, stats, money, amountField, textField, notifyOk, notifyError, piastresOrNull, egp } from './ui.js';
 
 export async function renderShifts(root, { db }) {
   root.innerHTML = page('الورديات', `
@@ -55,10 +55,10 @@ export async function renderShifts(root, { db }) {
         <p class="small">بدأت ${escapeHtml(formatDateTime(shift.openedAt))}${shift.cashier ? ` - ${escapeHtml(shift.cashier)}` : ''}</p>
       </div>
       ${stats([
-        { label: 'النقدية المتوقعة في الدرج', value: `${(totals.expectedCashPiastres / 100).toFixed(2)} ج.م`, tone: 'gold' },
+        { label: 'النقدية المتوقعة في الدرج', value: `${egp(totals.expectedCashPiastres)}`, tone: 'gold' },
         { label: 'عدد الفواتير', value: String(totals.salesCount) },
-        { label: 'إجمالي المبيعات', value: `${(totals.salesTotalPiastres / 100).toFixed(2)} ج.م` },
-        { label: 'مصروفات الوردية', value: `${(totals.expensesPiastres / 100).toFixed(2)} ج.م` },
+        { label: 'إجمالي المبيعات', value: `${egp(totals.salesTotalPiastres)}` },
+        { label: 'مصروفات الوردية', value: `${egp(totals.expensesPiastres)}` },
       ])}
       <div class="card">
         <h3 class="section-title">حركة الخزائن</h3>
@@ -83,7 +83,7 @@ export async function renderShifts(root, { db }) {
           note: body.querySelector('#shf-close-note').value,
         });
         const diff = res.variancePiastres;
-        notifyOk(diff === 0 ? 'تم إغلاق الوردية بدون فرق' : `تم الإغلاق - الفرق ${(diff / 100).toFixed(2)} ج.م`);
+        notifyOk(diff === 0 ? 'تم إغلاق الوردية بدون فرق' : `تم الإغلاق - الفرق ${egp(diff)}`);
         await draw();
         await drawHistory();
       } catch (err) { notifyError(err); }

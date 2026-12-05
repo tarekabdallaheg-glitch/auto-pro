@@ -37,6 +37,8 @@
   --metal: #5b7fa6;
   --gold: #c9a54a;
   --gold-soft: rgba(201, 165, 74, 0.16);
+  --accent: #c9a54a;
+  --accent-soft: rgba(201, 165, 74, 0.16);
   --primary: #3d6fa3;
   --primary-text: #ffffff;
   --good: #3fbf8f;
@@ -45,23 +47,26 @@
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Light (the shop default): white counters, navy chrome, gold only for money. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f6f9;
+  --bg: #eef1f6;
   --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --border: #d5dde8;
-  --text: #13233a;
-  --muted: #5b6b80;
-  --metal: #3d6fa3;
-  --gold: #a9822a;
-  --gold-soft: rgba(169, 130, 42, 0.12);
-  --primary: #1f4f82;
+  --surface-2: #f4f7fb;
+  --border: #dde4ee;
+  --text: #16202f;
+  --muted: #5f6f83;
+  --metal: #2f5d8f;
+  --gold: #8f6a12;
+  --gold-soft: rgba(143, 106, 18, 0.12);
+  --accent: #1f5f9e;
+  --accent-soft: rgba(31, 95, 158, 0.10);
+  --primary: #1f5f9e;
   --primary-text: #ffffff;
-  --good: #1f8a5f;
-  --warn: #b87a12;
-  --danger: #c03c3c;
-  --shadow: 0 6px 18px rgba(19, 35, 58, 0.10);
+  --good: #14804f;
+  --warn: #9a6403;
+  --danger: #bf3a2b;
+  --shadow: 0 1px 2px rgba(22, 32, 47, 0.05), 0 8px 20px rgba(22, 32, 47, 0.07);
 }
 
 * { box-sizing: border-box; }
@@ -140,11 +145,11 @@ button, input, select { font: inherit; color: inherit; }
   text-align: center;
 }
 .auth-card h2 { margin: 0 0 6px; font-size: 19px; }
-.step-label { color: var(--gold); margin: 8px 0; }
+.step-label { color: var(--accent); margin: 8px 0; }
 
 .pin-dots { display: flex; justify-content: center; gap: 12px; min-height: 22px; margin: 12px 0 16px; }
 .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--metal); }
-.dot.filled { background: var(--gold); border-color: var(--gold); }
+.dot.filled { background: var(--accent); border-color: var(--accent); }
 
 .keypad {
   display: grid;
@@ -217,8 +222,8 @@ button, input, select { font: inherit; color: inherit; }
   font-size: 12px;
   touch-action: manipulation;
 }
-.nav-item.is-active { color: var(--gold); }
-.nav-item.is-active svg { filter: drop-shadow(0 0 6px var(--gold-soft)); }
+.nav-item.is-active { color: var(--accent); }
+.nav-item.is-active svg { filter: drop-shadow(0 0 6px var(--accent-soft)); }
 
 /* ---------- Page & typography ---------- */
 .page-header h2 { margin: 4px 0 2px; font-size: 22px; }
@@ -226,7 +231,7 @@ button, input, select { font: inherit; color: inherit; }
 .section-title {
   margin: 22px 0 8px;
   font-size: 14px;
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 700;
 }
 .muted { color: var(--muted); }
@@ -288,7 +293,7 @@ input[type='file'] { width: 100%; color: var(--muted); }
   font-size: 15px;
   min-height: 44px;
 }
-.switch-row input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--gold); }
+.switch-row input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--accent); }
 
 .btn {
   display: inline-flex;
@@ -312,6 +317,152 @@ input[type='file'] { width: 100%; color: var(--muted); }
 
 /* ---------- Lists, banners, modals, toasts ---------- */
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list[hidden] { display: none; }
+
+/* Cashier: an item tile grid beside a cart panel. Big targets, calm surfaces, gold accents. */
+.pos-page { display: grid; gap: 12px; }
+.pos-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pos-head-count {
+  font-size: 12px; color: var(--muted); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; white-space: nowrap;
+}
+/* The cashier wants the whole screen, not the narrow reading column the other screens use. */
+body:has(.pos-page) .content { max-width: 1180px; }
+.pos-page { container-type: inline-size; }
+.pos-layout { display: grid; gap: 14px; align-items: start; }
+/* Grid items default to min-width:auto, which lets a long chip row push the whole page wider. */
+.pos-layout > *, .pos-catalog, .pos-panel, .pos-cats, .pos-grid { min-width: 0; }
+@container (min-width: 860px) {
+  .pos-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; }
+  /* The cart column keeps itself on screen and scrolls inside, so the pay button never leaves reach. */
+  /* Stop the panel above the counter bar, so the total and the pay buttons are never behind it. */
+  .pos-panel { position: sticky; top: 10px; max-height: calc(100dvh - var(--nav-h) - var(--safe-bottom) - 164px); overflow-y: auto; }
+  
+}
+
+.pos-searchbar {
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pos-searchbar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pos-searchbar svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.pos-searchbar input { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 15px; padding: 12px 0; }
+.pos-searchbar input:focus { outline: none; }
+
+.pos-cats { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 4px; padding-bottom: 4px; scrollbar-width: none; }
+.pos-cats::-webkit-scrollbar { display: none; }
+.pos-cat {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px;
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.pos-cat-dot { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) 90% 58%); box-shadow: 0 0 6px hsl(var(--h) 90% 58% / 0.7); }
+/* The chip mark beside the label is a desktop-only addition; phones keep the dot. */
+.pos-cat-icon { display: none; }
+.pos-cat-count { font-size: 11px; opacity: 0.75; }
+.pos-cat.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.pos-cat:active { transform: scale(0.97); }
+
+.pos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+@media (min-width: 560px) { .pos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .pos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.pos-tile {
+  display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; justify-items: stretch;
+  text-align: right; font: inherit; color: #fff;
+  padding: 12px; min-height: 140px; border-radius: 18px;
+  border: 1px solid hsl(var(--h) 70% 48% / 0.55);
+  background:
+    radial-gradient(120% 90% at 100% 0%, hsl(var(--h) 90% 55% / 0.38), transparent 60%),
+    linear-gradient(165deg, hsl(var(--h) 65% 26%), hsl(var(--h) 55% 13%));
+  box-shadow: 0 6px 16px hsl(var(--h) 80% 8% / 0.55), inset 0 1px 0 hsl(var(--h) 100% 85% / 0.18);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.pos-tile:hover { filter: brightness(1.12); }
+.pos-tile:active { transform: scale(0.96); }
+.pos-tile.is-added { box-shadow: 0 0 0 3px rgba(63, 191, 143, 0.7), 0 6px 16px rgba(0,0,0,.4); }
+.pos-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pos-tile-icon {
+  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+  background: linear-gradient(145deg, hsl(var(--h) 95% 62%), hsl(calc(var(--h) + 28) 90% 46%));
+  box-shadow: 0 5px 12px hsl(var(--h) 90% 30% / 0.6), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.pos-tile-icon svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+.pos-tile-name {
+  font-size: 13.5px; line-height: 1.35; min-height: 2.7em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pos-tile-code { font-size: 11px; color: hsl(var(--h) 40% 80% / 0.75); }
+.pos-tile-price { font-size: 15px; font-weight: 700; color: hsl(var(--h) 100% 85%); }
+.pos-stock {
+  font-size: 11px; color: var(--muted); background: var(--surface-2);
+  border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+}
+.pos-stock.is-out { color: var(--danger); background: rgba(224, 93, 93, 0.12); }
+
+.pos-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px; display: grid; gap: 10px;
+}
+.pos-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pos-panel-head h3 { margin: 0; font-size: 15px; }
+/* The cart mark beside the heading is a desktop-only addition. */
+.pos-head-icon { display: none; }
+.pos-pill {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px;
+  border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: 12px; font-weight: 700;
+}
+.pos-link { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 4px; }
+.pos-link:hover { color: var(--danger); }
+
+.pos-cart-empty {
+  display: grid; justify-items: center; gap: 8px; padding: 18px 10px; color: var(--muted);
+  font-size: 13px; text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-sm);
+}
+.pos-cart-empty-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.pos-cart-row { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.pos-cart-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pos-cart-meta { display: inline-flex; align-items: center; gap: 6px; }
+.pos-cart-controls .mini input { width: 84px; }
+.pos-panel.is-idle .pos-checkout { display: none; }
+.pos-step {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.pos-step:active { transform: scale(0.95); }
+.pos-qty { min-width: 26px; text-align: center; font-weight: 700; }
+.pos-remove {
+  width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  border: 1px solid var(--border); background: var(--surface); color: var(--danger);
+  font-size: 13px; line-height: 1; cursor: pointer;
+}
+.pos-remove:active { transform: scale(0.94); }
+.pos-line-total { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+.pos-checkout { display: grid; gap: 10px; }
+.pos-exact { font-size: 13px; }
+.pos-totals .pos-total-main { font-size: 16px; }
+.pos-totals .pos-total-main strong { color: var(--gold); font-size: 19px; }
+.pos-post { min-height: 52px; font-size: 16px; }
+
+.pos-jump {
+  position: fixed; inset-inline: 0; bottom: calc(var(--nav-h) + 14px + var(--safe-bottom));
+  margin: 0 auto; width: max-content; max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px;
+  border: 1px solid var(--accent); background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; z-index: 5;
+}
+.pos-jump[hidden] { display: none; }
+.pos-jump #pos-jump-total { color: var(--gold); }
+@container (min-width: 860px) { .pos-jump { display: none; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-tile, .pos-cat, .pos-step, .pos-searchbar { transition: none; }
+}
 .list-row {
   display: flex;
   align-items: center;
@@ -332,14 +483,14 @@ input[type='file'] { width: 100%; color: var(--muted); }
 .list-row small, .list-row .muted { display: block; }
 .list-row-disabled { color: var(--muted); cursor: default; }
 .list-button { font: inherit; }
-.chevron { color: var(--gold); font-size: 20px; }
+.chevron { color: var(--accent); font-size: 20px; }
 .badge {
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--gold);
-  color: var(--gold);
+  border: 1px solid var(--accent);
+  color: var(--accent);
   font-size: 12px;
-  background: var(--gold-soft);
+  background: var(--accent-soft);
   white-space: nowrap;
 }
 
@@ -371,7 +522,7 @@ input[type='file'] { width: 100%; color: var(--muted); }
   width: 100%;
   max-width: 380px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
@@ -442,4 +593,453 @@ input[type='search'] {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+.pos-tile .pos-stock { color: #fff; background: rgba(0, 0, 0, 0.32); }
+.pos-tile .pos-stock.is-out { color: #ffd2d2; background: rgba(224, 40, 40, 0.5); }
+.pos-tile-name { font-weight: 700; }
+
+/* Cart panel and payment: same vivid language as the tiles. */
+.pos-panel { border-radius: 20px; background: linear-gradient(180deg, var(--surface), var(--bg)); }
+.pos-cart-row {
+  border: 1px solid hsl(var(--h) 55% 38% / 0.6); border-radius: 14px;
+  background: linear-gradient(160deg, hsl(var(--h) 55% 20% / 0.75), var(--surface-2));
+}
+.pos-cart-row .cart-head { display: flex; align-items: center; gap: 10px; }
+.pos-cart-icon {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(145deg, hsl(var(--h) 95% 62%), hsl(calc(var(--h) + 28) 90% 46%));
+}
+.pos-cart-icon svg { width: 22px; height: 22px; }
+.pos-cart-name { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+.pos-cart-meta { margin-inline-start: auto; }
+.pos-step { width: 44px; height: 44px; font-size: 20px; background: hsl(var(--h) 50% 30% / 0.6); border-color: hsl(var(--h) 55% 45% / 0.6); }
+.pos-qty { font-size: 18px; min-width: 30px; }
+.pos-line-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.pos-line-total strong { font-size: 15px; color: hsl(var(--h) 100% 85%); }
+
+.pos-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pos-method {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center;
+  column-gap: 10px; text-align: right; font: inherit; color: #fff; padding: 10px 12px; min-height: 62px;
+  border-radius: 16px; border: 2px solid hsl(var(--h) 60% 40% / 0.5); cursor: pointer;
+  background: linear-gradient(160deg, hsl(var(--h) 60% 24%), hsl(var(--h) 55% 14%));
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.pos-method:active { transform: scale(0.97); }
+.pos-method.is-on {
+  border-color: hsl(var(--h) 95% 65%);
+  background: linear-gradient(160deg, hsl(var(--h) 80% 42%), hsl(var(--h) 75% 26%));
+  box-shadow: 0 0 0 3px hsl(var(--h) 90% 55% / 0.28);
+}
+.pos-method-icon { grid-row: 1 / 3; width: 54px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); padding: 3px; }
+.pos-method-icon svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.pos-method-label { font-weight: 700; font-size: 14px; }
+.pos-method-amount { font-size: 12px; min-height: 1.2em; color: hsl(var(--h) 100% 88%); }
+.pos-payfield[hidden] { display: none; }
+.pos-payfield input { min-height: 54px; font-size: 22px; font-weight: 700; text-align: center; }
+
+.pos-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pos-quick-btn {
+  font: inherit; font-size: 14px; font-weight: 700; min-height: 46px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+}
+.pos-quick-btn:active { transform: scale(0.96); }
+.pos-quick-btn.is-exact { grid-column: span 4; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pos-quick-btn.is-clear { grid-column: span 4; min-height: 38px; font-weight: 400; color: var(--danger); }
+.pos-jump.is-away { display: none; }
+
+.pos-post-bar {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px;
+  background: var(--surface); padding: 10px 0 6px; margin-bottom: 0;
+  box-shadow: 0 -14px 16px -12px rgba(0, 0, 0, 0.6);
+}
+.pos-totals { display: grid; gap: 4px; }
+.pos-totals > div { display: flex; justify-content: space-between; align-items: baseline; }
+.pos-totals .pos-total-main { font-size: 15px; }
+.pos-totals .pos-total-main strong { font-size: 28px; color: var(--gold); }
+.pos-paid { color: var(--muted); font-size: 13px; }
+.pos-change { padding: 8px 12px; border-radius: 12px; background: rgba(63, 191, 143, 0.16); color: var(--good); font-size: 14px; }
+.pos-change strong { font-size: 22px; }
+.pos-due { padding: 8px 12px; border-radius: 12px; background: rgba(224, 164, 58, 0.16); color: var(--warn); font-size: 13px; }
+.pos-exactok { color: var(--good); font-size: 13px; text-align: center; display: block; }
+.pos-post {
+  min-height: 60px; font-size: 18px; font-weight: 700; border-radius: 16px; border: 0; color: #fff;
+  background: linear-gradient(135deg, #2fcf8f, #159a6b); box-shadow: 0 8px 18px rgba(21, 154, 107, 0.4);
+}
+.pos-post:disabled { opacity: 0.6; }
+
+/* ---------- Light theme: the bright counter look ----------
+   White cards on a pale page, navy chrome, colour kept for the item tiles, the
+   payment methods and the pay button. Nothing glows. */
+:root[data-theme='light'] .topbar {
+  box-shadow: 0 1px 0 var(--border), 0 2px 10px rgba(22, 32, 47, 0.04);
+}
+:root[data-theme='light'] .bottom-nav {
+  box-shadow: 0 -1px 0 var(--border), 0 -2px 10px rgba(22, 32, 47, 0.04);
+}
+:root[data-theme='light'] .pos-panel {
+  background: #fff; box-shadow: var(--shadow);
+}
+
+/* Item tiles: white card, vivid icon badge, price in the item's own colour. */
+:root[data-theme='light'] .pos-tile {
+  color: var(--text);
+  border-color: hsl(var(--h) 40% 84%);
+  background: linear-gradient(180deg, #fff, hsl(var(--h) 70% 98%));
+  box-shadow: 0 1px 2px rgba(22, 32, 47, 0.06), 0 6px 14px hsl(var(--h) 40% 40% / 0.10);
+}
+:root[data-theme='light'] .pos-tile:hover {
+  filter: none;
+  border-color: hsl(var(--h) 55% 62%);
+  box-shadow: 0 2px 4px rgba(22, 32, 47, 0.08), 0 10px 22px hsl(var(--h) 45% 40% / 0.18);
+}
+:root[data-theme='light'] .pos-tile:active { transform: scale(0.97); }
+:root[data-theme='light'] .pos-tile.is-added {
+  border-color: hsl(var(--h) 60% 55%);
+  box-shadow: 0 0 0 3px rgba(20, 128, 79, 0.22), 0 6px 14px hsl(var(--h) 45% 40% / 0.14);
+}
+:root[data-theme='light'] .pos-tile-icon {
+  box-shadow: 0 4px 10px hsl(var(--h) 65% 45% / 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+:root[data-theme='light'] .pos-tile-code { color: var(--muted); }
+:root[data-theme='light'] .pos-tile-price { color: hsl(var(--h) 55% 32%); }
+:root[data-theme='light'] .pos-tile .pos-stock { color: var(--muted); background: rgba(22, 32, 47, 0.06); }
+:root[data-theme='light'] .pos-tile .pos-stock.is-out { color: var(--danger); background: rgba(191, 58, 43, 0.10); }
+:root[data-theme='light'] .pos-cat-dot { box-shadow: none; }
+
+/* Cart lines: white card with a hint of the item's colour. */
+:root[data-theme='light'] .pos-cart-row {
+  border-color: hsl(var(--h) 40% 86%);
+  background: linear-gradient(180deg, #fff, hsl(var(--h) 65% 98%));
+}
+:root[data-theme='light'] .pos-step {
+  background: #fff; border-color: hsl(var(--h) 40% 82%); color: var(--text);
+}
+:root[data-theme='light'] .pos-step:active { background: hsl(var(--h) 70% 95%); }
+:root[data-theme='light'] .pos-remove { background: #fff; }
+:root[data-theme='light'] .pos-line-total strong { color: hsl(var(--h) 55% 32%); }
+
+/* Payment methods: quiet cards until picked, then the method's own colour. */
+:root[data-theme='light'] .pos-method {
+  color: var(--text);
+  border-color: hsl(var(--h) 35% 85%);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22, 32, 47, 0.05);
+}
+:root[data-theme='light'] .pos-method-icon { background: hsl(var(--h) 80% 96%); }
+:root[data-theme='light'] .pos-method-amount { color: hsl(var(--h) 50% 36%); }
+:root[data-theme='light'] .pos-method.is-on {
+  color: #fff;
+  border-color: hsl(var(--h) 62% 40%);
+  background: linear-gradient(160deg, hsl(var(--h) 65% 47%), hsl(var(--h) 68% 36%));
+  box-shadow: 0 6px 16px hsl(var(--h) 65% 38% / 0.32);
+}
+:root[data-theme='light'] .pos-method.is-on .pos-method-icon { background: rgba(255, 255, 255, 0.24); }
+:root[data-theme='light'] .pos-method.is-on .pos-method-amount { color: rgba(255, 255, 255, 0.92); }
+
+/* The pay bar sits on the white card and carries the money. */
+:root[data-theme='light'] .pos-post-bar {
+  background: #fff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -12px 14px -14px rgba(22, 32, 47, 0.35);
+}
+:root[data-theme='light'] .pos-post {
+  background: linear-gradient(135deg, #17a55f, #0c7a45);
+  box-shadow: 0 6px 16px rgba(12, 122, 69, 0.28);
+}
+:root[data-theme='light'] .pos-change { background: rgba(20, 128, 79, 0.10); }
+:root[data-theme='light'] .pos-due { background: rgba(154, 100, 3, 0.10); }
+:root[data-theme='light'] .pos-quick-btn { background: #fff; }
+:root[data-theme='light'] .pos-quick-btn.is-exact { background: var(--accent-soft); }
+:root[data-theme='light'] .pos-jump { background: #fff; }
+
+/* The cashier search sits in its own pill: the global search input border would double it up. */
+.pos-searchbar input[type='search'], .pos-searchbar input { border: 0; background: transparent; }
+
+/* Softer status banners on white. */
+:root[data-theme='light'] .banner-warning { background: #fff8e6; border-color: #dfae3c; }
+:root[data-theme='light'] .banner-error { background: #fdeeec; border-color: #d9705f; }
+:root[data-theme='light'] .banner-ok { background: #eaf7f0; border-color: #3aa97a; }
+
+/* A counter screen on a desktop can use the width: the metric dashboard spreads out. */
+@media (min-width: 1024px) {
+  .content:has(.metric-grid) { max-width: 1100px; }
+  .content:has(.metric-grid) .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+/* The brand mark is navy with the shop's gold; on the bright theme the gold has to stay light to read. */
+:root[data-theme='light'] .brand-mark,
+:root[data-theme='light'] .brand-mark-sm {
+  color: #f7d488;
+  border-color: rgba(247, 212, 136, 0.55);
+}
+
+/* المزيد: a launcher grid for the screens the bar has no room for. */
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) { .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.more-tile {
+  display: grid; gap: 8px; justify-items: center; text-align: center; text-decoration: none;
+  padding: 16px 10px; border-radius: var(--radius); color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.more-tile:active { transform: scale(0.98); }
+.more-tile-icon {
+  width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.more-tile-label { font-size: 13px; font-weight: 700; line-height: 1.4; }
+
+/* ---------- Desktop: the bar and المزيد are not phone-sized ----------
+   Same items, same order: a taller bar with real hit areas, centred instead of
+   stretched edge to edge, and a tighter launcher grid with larger marks. */
+@media (min-width: 900px) {
+  :root { --nav-h: 80px; }
+  .bottom-nav {
+    display: flex; justify-content: center; align-items: stretch; gap: 6px;
+    padding: 0 16px; height: calc(var(--nav-h) + var(--safe-bottom));
+  }
+  .nav-item {
+    flex: 0 0 auto; flex-direction: row; gap: 10px;
+    min-width: 148px; padding: 0 20px; border-radius: 14px;
+    font-size: 15px; font-weight: 700;
+  }
+  .nav-item svg { width: 26px; height: 26px; }
+  .nav-item.is-active { background: var(--accent-soft); }
+  .nav-item.is-active svg { filter: none; }
+
+  /* The launcher page keeps one width, so the titles, the tiles and the rows line up. */
+  .content:has(.more-grid) { max-width: 720px; }
+  .more-grid { gap: 14px; }
+  .more-tile { padding: 22px 14px; gap: 12px; }
+  .more-tile-icon { width: 58px; height: 58px; border-radius: 17px; }
+  .more-tile-icon svg { width: 30px; height: 30px; }
+  .more-tile-label { font-size: 15px; }
+}
+
+/* ---------- Cashier: one scale for the counter screen ----------
+   Same layout, colours and controls, sized for the screen they are on. Every
+   size below comes from one set of steps, so a wide monitor reads at arm's
+   length and a tablet lands between the phone and the desktop. Phones never
+   match this query, so their cashier stays exactly as it was. */
+@media (min-width: 700px) {
+  body:has(.pos-page) {
+    --pos-text-xs: clamp(11px, 1vw, 13px);
+    --pos-text-sm: clamp(12px, 1.15vw, 15px);
+    --pos-text-md: clamp(13.5px, 1.4vw, 17px);
+    --pos-text-lg: clamp(15px, 1.6vw, 20px);
+    --pos-total: clamp(26px, 2.8vw, 36px);
+    --pos-gap: clamp(8px, 0.8vw, 12px);
+    --pos-pad: clamp(12px, 1.1vw, 16px);
+    --pos-step: clamp(40px, 3.5vw, 48px);
+    --pos-icon: clamp(34px, 2.8vw, 40px);
+    --pos-tile-h: clamp(128px, 9.4vw, 150px);
+    --pos-search: clamp(56px, 4.6vw, 66px);
+    --pos-bar: clamp(56px, 5vw, 70px);
+  }
+
+  /* Search and the count chip above the grid */
+  body:has(.pos-page) .pos-searchbar { min-height: var(--pos-search); padding: 0 var(--pos-pad); gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-searchbar input { font-size: var(--pos-text-md); padding: 10px 0; }
+  body:has(.pos-page) .pos-searchbar svg { width: clamp(18px, 1.6vw, 22px); height: clamp(18px, 1.6vw, 22px); }
+  body:has(.pos-page) .pos-head-count { font-size: var(--pos-text-sm); padding: clamp(5px, 0.45vw, 7px) clamp(12px, 1.1vw, 17px); }
+
+  /* Category chips */
+  /* The chips stay on one line: a second line would push the whole grid down, so
+     they grow only as far as the row has room for. */
+  body:has(.pos-page) .pos-cats { gap: var(--pos-gap); flex-wrap: nowrap; overflow-x: auto; }
+  body:has(.pos-page) .pos-cat { font-size: clamp(12px, 1.02vw, 13.2px); gap: clamp(5px, 0.5vw, 8px); padding: clamp(8px, 0.7vw, 10px) clamp(10px, 0.95vw, 13px); }
+  body:has(.pos-page) .pos-cat-dot { width: clamp(8px, 0.7vw, 10px); height: clamp(8px, 0.7vw, 10px); }
+  body:has(.pos-page) .pos-cat-count { font-size: var(--pos-text-xs); }
+
+  /* Product tiles */
+  body:has(.pos-page) .pos-grid { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-tile { padding: clamp(10px, 0.8vw, 12px); min-height: var(--pos-tile-h); border-radius: clamp(14px, 1.2vw, 18px); gap: clamp(3px, 0.4vw, 6px); }
+  body:has(.pos-page) .pos-tile-icon { width: var(--pos-icon); height: var(--pos-icon); border-radius: clamp(11px, 0.95vw, 14px); }
+  body:has(.pos-page) .pos-tile-icon svg { width: clamp(20px, 1.9vw, 25px); height: clamp(20px, 1.9vw, 25px); }
+  body:has(.pos-page) .pos-tile-name { font-size: var(--pos-text-md); min-height: 2.5em; }
+  body:has(.pos-page) .pos-tile-code { font-size: var(--pos-text-xs); }
+  body:has(.pos-page) .pos-tile-price { font-size: var(--pos-text-lg); }
+  body:has(.pos-page) .pos-stock { font-size: var(--pos-text-xs); padding: clamp(3px, 0.3vw, 5px) clamp(8px, 0.8vw, 11px); }
+
+  /* Cart column */
+  body:has(.pos-page) .pos-panel { padding: var(--pos-pad); gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-panel-head h3 { font-size: var(--pos-text-lg); display: flex; align-items: center; gap: 7px; }
+  body:has(.pos-page) .pos-head-icon { display: inline-grid; place-items: center; }
+  body:has(.pos-page) .pos-head-icon svg { width: 21px; height: 21px; stroke-width: 2.1; }
+  body:has(.pos-page) .pos-pill { min-width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-link { font-size: var(--pos-text-sm); }
+  /* Category chips carry a small colour badge with the same drawing as the tiles. */
+  body:has(.pos-page) .pos-cat-dot { display: none; }
+  body:has(.pos-page) .pos-cat-icon {
+    flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+    background: linear-gradient(145deg, hsl(var(--h) 95% 62%), hsl(calc(var(--h) + 28) 90% 46%));
+    box-shadow: 0 1px 3px hsl(var(--h) 60% 30% / 0.35);
+  }
+  body:has(.pos-page) .pos-cat-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+  body:has(.pos-page) .pos-cat { padding: 6px 7px; gap: 4px; font-size: 12.5px; flex: 0 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-cat > span:not(.pos-cat-count) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:has(.pos-page) .pos-cats { gap: 6px; }
+  body:has(.pos-page) .pos-cart-empty { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-cart-row { padding: clamp(10px, 1vw, 14px); }
+  body:has(.pos-page) .pos-cart-icon { width: clamp(36px, 3.2vw, 44px); height: clamp(36px, 3.2vw, 44px); border-radius: clamp(11px, 1vw, 14px); }
+  body:has(.pos-page) .pos-cart-icon svg { width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); }
+  body:has(.pos-page) .pos-cart-name { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-cart-controls { gap: clamp(6px, 0.55vw, 8px); }
+  body:has(.pos-page) .pos-step { width: var(--pos-step); height: var(--pos-step); font-size: var(--pos-text-lg); border-radius: clamp(12px, 1vw, 15px); }
+  body:has(.pos-page) .pos-qty { font-size: var(--pos-text-lg); min-width: clamp(26px, 2.2vw, 31px); }
+  body:has(.pos-page) .pos-remove { width: clamp(30px, 2.7vw, 36px); height: clamp(30px, 2.7vw, 36px); font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-line-total { font-size: var(--pos-text-xs); }
+  body:has(.pos-page) .pos-line-total strong { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-cart-controls .mini input { width: clamp(70px, 5.6vw, 78px); font-size: var(--pos-text-sm); }
+
+  /* Payment methods and the amount field */
+  body:has(.pos-page) .pos-methods { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-method { min-height: clamp(62px, 5.4vw, 78px); padding: clamp(10px, 1vw, 14px) clamp(12px, 1.1vw, 16px); column-gap: clamp(10px, 0.9vw, 13px); }
+  body:has(.pos-page) .pos-method-icon { width: clamp(54px, 4.8vw, 66px); height: clamp(38px, 3.4vw, 46px); }
+  body:has(.pos-page) .pos-method-label { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-method-amount { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-payfield input { min-height: clamp(54px, 4.6vw, 66px); font-size: clamp(22px, 2.2vw, 28px); }
+  body:has(.pos-page) .pos-quick { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-quick-btn { min-height: clamp(46px, 4vw, 56px); font-size: var(--pos-text-sm); }
+
+  /* Totals and the pay bar, which is the money line of the screen */
+  body:has(.pos-page) .pos-post-bar { padding: clamp(10px, 0.9vw, 13px) 0 clamp(6px, 0.5vw, 9px); }
+  body:has(.pos-page) .pos-totals .pos-total-main { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-totals .pos-total-main strong { font-size: var(--pos-total); }
+  body:has(.pos-page) .pos-post { min-height: var(--pos-bar); font-size: var(--pos-text-lg); border-radius: clamp(16px, 1.4vw, 20px); }
+  body:has(.pos-page) .pos-exact, body:has(.pos-page) .pos-exactok, body:has(.pos-page) .pos-change, body:has(.pos-page) .pos-due, body:has(.pos-page) .pos-paid { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-change strong { font-size: clamp(20px, 2vw, 26px); }
+  body:has(.pos-page) .pos-jump { font-size: var(--pos-text-sm); }
+}
+
+/* ---------- Cashier on a desktop: one screen, no page scroll ----------
+   The counter screen is the whole viewport: the header, the search and the
+   categories stay put, the tile grid scrolls inside its own box, and the cart
+   column keeps الإجمالي and the pay button at its foot. Nothing here reaches the
+   phone or the tablet-portrait layout. */
+@media (min-width: 900px) {
+  body:has(.pos-page) { overflow: hidden; }
+  body:has(.pos-page) .content {
+    height: calc(100dvh - var(--top-h) - var(--safe-top) - var(--nav-h) - var(--safe-bottom));
+    padding: 16px 14px 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body:has(.pos-page) .pos-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  body:has(.pos-page) .pos-header { flex: 0 0 auto; }
+  body:has(.pos-page) .pos-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 520px); }
+
+  /* Only the tiles scroll, and only inside their own box. */
+  body:has(.pos-page) .pos-catalog { display: flex; flex-direction: column; min-height: 0; }
+  body:has(.pos-page) .pos-catalog > * { flex: 0 0 auto; }
+  body:has(.pos-page) .pos-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
+  body:has(.pos-page) .pos-empty { flex: 0 0 auto; }
+
+  /* The cart column is a fixed height: the lines scroll, the money stays. */
+  body:has(.pos-page) .pos-panel { position: static; max-height: none; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  /* A cart line is two rows: the product on top, its numbers under it. The strip
+     is a whole number of lines tall and snaps to the line, so a line is never
+     cut in half. */
+  body:has(.pos-page) #pos-cart {
+    --cart-line: 70px;
+    flex: 0 0 auto; height: calc(var(--cart-line) * 3 + 16px); overflow-y: auto;
+    grid-auto-rows: var(--cart-line); align-content: start;
+    scroll-snap-type: y mandatory;
+  }
+  body:has(.pos-page) #pos-cart:has(.pos-cart-empty) { height: auto; grid-auto-rows: auto; }
+  body:has(.pos-page) .pos-cart-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: center;
+    padding: 6px 10px; overflow: hidden; scroll-snap-align: start;
+  }
+  body:has(.pos-page) .pos-cart-row .cart-head { grid-column: 1 / 3; gap: 8px; min-height: 26px; }
+  body:has(.pos-page) .pos-cart-icon { width: 26px; height: 26px; border-radius: 8px; }
+  body:has(.pos-page) .pos-cart-icon svg { width: 16px; height: 16px; }
+  body:has(.pos-page) .pos-cart-name { line-height: 1.15; }
+  body:has(.pos-page) .pos-cart-meta { gap: 6px; }
+  body:has(.pos-page) .pos-stock { font-size: 11px; padding: 1px 6px; }
+  body:has(.pos-page) .pos-remove { width: 24px; height: 24px; font-size: 12px; }
+  body:has(.pos-page) .pos-cart-controls { grid-column: 1 / 2; flex-wrap: nowrap; gap: 5px; align-items: center; }
+  body:has(.pos-page) .pos-cart-controls .pos-step { width: 26px; height: 26px; font-size: 16px; border-radius: 8px; }
+  body:has(.pos-page) .pos-cart-controls .pos-qty { font-size: 17px; line-height: 1.1; min-width: 20px; }
+  body:has(.pos-page) .pos-cart-controls .mini { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  body:has(.pos-page) .pos-cart-controls .mini input { width: 62px; height: 26px; min-height: 26px; font-size: 13px; padding: 2px 6px; }
+  body:has(.pos-page) .pos-line-total { grid-column: 2 / 3; margin: 0; justify-content: flex-end; gap: 6px; }
+  body:has(.pos-page) .pos-line-total > span { display: none; }
+  body:has(.pos-page) .pos-line-total strong { line-height: 1.1; }
+
+  /* The whole checkout has to be visible at once, so it wraps into compact rows
+     instead of one tall stack: customer, new customer and the amount share a row,
+     the methods and the quick amounts each take one row. */
+  body:has(.pos-page) .pos-checkout { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; overflow: visible; }
+  body:has(.pos-page) .pos-checkout > .field { flex: 1 1 40%; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  body:has(.pos-page) .pos-checkout > .field > span { flex: 0 0 auto; white-space: nowrap; }
+  body:has(.pos-page) .pos-checkout > .field[hidden] { display: none; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-checkout > details { display: none; }
+  body:has(.pos-page) .pos-checkout > label.field:has(#pos-customer) { display: none; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { min-height: 42px; }
+  body:has(.pos-page) .pos-checkout > #pos-after:empty { display: none; }
+  body:has(.pos-page) .pos-checkout > .pos-methods,
+  body:has(.pos-page) .pos-checkout > .pos-quick,
+  body:has(.pos-page) .pos-checkout > .pos-post-bar { flex: 1 1 100%; }
+  body:has(.pos-page) .pos-checkout > .btn { flex: 1 1 30%; min-height: 42px; order: 1; }
+  /* The money line is one row: the total on the right, the pay button on the left. */
+  body:has(.pos-page) .pos-post-bar { position: static; display: flex; align-items: center; gap: 10px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-totals > div { white-space: nowrap; }
+  body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: clamp(20px, 1.9vw, 24px); }
+  body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
+  body:has(.pos-page) .pos-methods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  /* Four narrow tiles: the icon sits above the name, so "InstaPay" fits inside
+     its own tile instead of spilling over the next one. */
+  body:has(.pos-page) .pos-method {
+    min-height: 54px; padding: 6px 8px; column-gap: 0; row-gap: 3px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; justify-items: center;
+  }
+  body:has(.pos-page) .pos-method-icon { grid-row: auto; width: 32px; height: 24px; }
+  body:has(.pos-page) .pos-method-label { font-size: 13px; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:has(.pos-page) .pos-method-amount { font-size: 11px; line-height: 1.1; min-height: 0; }
+  /* Tarek calls the card tile "فيزا". Renamed on the desktop cashier only, so the
+     phone stays byte-identical; the method key stays 'card'. */
+  body:has(.pos-page) .pos-method[data-method='card'] .pos-method-label { font-size: 0; }
+  body:has(.pos-page) .pos-method[data-method='card'] .pos-method-label::after { content: 'فيزا'; font-size: 13px; }
+  body:has(.pos-page) .pos-payfield[data-field-of='card'] > span { font-size: 0; }
+  body:has(.pos-page) .pos-payfield[data-field-of='card'] > span::after { content: 'المبلغ فيزا (ج.م)'; font-size: 14px; }
+  /* One row of quick amounts: "المتبقي كله" takes two cells so its label fits. */
+  body:has(.pos-page) .pos-quick { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  body:has(.pos-page) .pos-quick-btn { min-height: 38px; font-size: 13px; padding: 0 4px; }
+  body:has(.pos-page) .pos-quick-btn.is-exact { grid-column: span 2; }
+  body:has(.pos-page) .pos-quick-btn.is-clear { grid-column: span 1; }
+  /* A wheel over one region stays in that region; nothing hands the scroll on. */
+  body:has(.pos-page) .pos-grid,
+  body:has(.pos-page) #pos-cart,
+  body:has(.pos-page) .pos-checkout { overscroll-behavior: contain; }
+  body:has(.pos-page) .pos-actions,
+  body:has(.pos-page) #pos-held,
+  body:has(.pos-page) #pos-after { flex: 0 0 auto; }
+}
+
+/* A short window: the same rows with tighter boxes, and a floor under the cart
+   lines, so the whole cart column still fits above the bar without scrolling. */
+@media (min-width: 900px) and (max-height: 820px) {
+  body:has(.pos-page) .pos-post-bar { display: flex; align-items: center; gap: 10px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
+  body:has(.pos-page) #pos-cart { height: calc(var(--cart-line) * 2 + 8px); }
+  body:has(.pos-page) .pos-checkout { gap: 3px; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { height: 42px; min-height: 42px; padding: 6px 10px; }
+  body:has(.pos-page) .pos-method { min-height: 46px; padding: 4px 6px; row-gap: 2px; }
+  body:has(.pos-page) .pos-method-icon { width: 30px; height: 22px; }
+  body:has(.pos-page) .pos-payfield > input { font-size: 22px; height: 44px; min-height: 44px; padding: 6px 10px; }
+  body:has(.pos-page) .pos-quick-btn { min-height: 32px; }
+  body:has(.pos-page) .pos-post-bar { padding: 6px 0 4px; }
+  body:has(.pos-page) .pos-totals { padding: 4px 6px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: 24px; }
+  body:has(.pos-page) .pos-post { min-height: 48px; font-size: 18px; padding: 6px 14px; }
+  body:has(.pos-page) .pos-checkout > .row-2 { flex: 1 1 100%; min-width: 0; }
+  body:has(.pos-page) .pos-checkout > .row-2 .btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
 }

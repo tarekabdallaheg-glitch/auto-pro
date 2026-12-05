@@ -5,8 +5,7 @@ import { updateSupplier, paySupplierBy, getSupplierStatement, listCreditors, ret
 import { METHOD_LABELS, toCsv } from './common.js';
 import {
   page, stats, table, cell, money, methodField, amountField, textField,
-  notifyOk, notifyError, piastresOrNull, downloadCsv,
-} from './ui.js';
+  notifyOk, notifyError, piastresOrNull, downloadCsv, egp } from './ui.js';
 
 export async function renderSuppliers(root, { db }) {
   const state = { query: '', selectedId: null };
@@ -34,7 +33,7 @@ export async function renderSuppliers(root, { db }) {
     const creditors = await listCreditors(db);
     const total = creditors.reduce((a, s) => a + s.balancePiastres, 0);
     $('#sup-creditors').innerHTML = stats([
-      { label: 'إجمالي المستحق للموردين', value: `${(total / 100).toFixed(2)} ج.م`, tone: total > 0 ? 'danger' : 'good' },
+      { label: 'إجمالي المستحق للموردين', value: `${egp(total)}`, tone: total > 0 ? 'danger' : 'good' },
       { label: 'عدد الموردين المدينين لهم', value: String(creditors.length) },
     ]);
   }
@@ -64,7 +63,7 @@ export async function renderSuppliers(root, { db }) {
     box.innerHTML = `
       <h3 class="section-title">${escapeHtml(supplier.name)}</h3>
       ${stats([
-        { label: 'المستحق للمورد', value: `${((supplier.balancePiastres || 0) / 100).toFixed(2)} ج.م`, tone: (supplier.balancePiastres || 0) > 0 ? 'danger' : 'good' },
+        { label: 'المستحق للمورد', value: `${egp((supplier.balancePiastres || 0))}`, tone: (supplier.balancePiastres || 0) > 0 ? 'danger' : 'good' },
         { label: 'عدد فواتير الشراء', value: String(st.purchases.length) },
       ])}
       <div class="form-card">
@@ -116,7 +115,7 @@ export async function renderSuppliers(root, { db }) {
           method: box.querySelector('#sup-pay-method').value,
           note: box.querySelector('#sup-pay-note').value,
         });
-        notifyOk(`تم السداد - الباقي ${(res.remaining / 100).toFixed(2)} ج.م`);
+        notifyOk(`تم السداد - الباقي ${egp(res.remaining)}`);
         await drawCreditors();
         await drawList();
         await drawDetail();
@@ -160,7 +159,7 @@ export async function renderSuppliers(root, { db }) {
       if (!items.length) { notifyError('اكتب كمية مرتجع لصنف واحد على الأقل.'); return; }
       try {
         const res = await returnPurchaseItems(db, purchaseId, items, { reason: box.querySelector('#sup-return-reason').value });
-        notifyOk(`تم المرتجع بقيمة ${(res.refund / 100).toFixed(2)} ج.م`);
+        notifyOk(`تم المرتجع بقيمة ${egp(res.refund)}`);
         await drawCreditors();
         await drawList();
         await drawDetail();

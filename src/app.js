@@ -3,7 +3,7 @@
 // route between screens, enforce auto-lock, and register the offline service worker.
 
 import { createAppDatabase } from './core/database.js';
-import { seedDefaultSettings, getSetting, applyTheme } from './core/settings.js';
+import { seedDefaultSettings, getSetting, setSetting, applyTheme } from './core/settings.js';
 import { autoBackupIfDue } from './core/backup.js';
 import { friendlyErrorMessage, escapeHtml } from './core/utilities.js';
 import { hasOwnerAccount, shouldAutoLock } from './modules/auth/auth-service.js';
@@ -37,7 +37,7 @@ const appEl = () => document.getElementById('app');
 
 function currentRoute() {
   const name = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
-  return ROUTES.includes(name) ? name : 'dashboard';
+  return ROUTES.includes(name) ? name : 'pos';
 }
 
 function fatal(message) {
@@ -51,10 +51,19 @@ function fatal(message) {
     </section>`;
 }
 
+// One-time: an install still sitting on the old dark default moves to the bright theme.
+// After this runs the theme is the cashier's own choice, so the switch in settings sticks.
+async function migrateTheme(db) {
+  if (await getSetting(db, 'themeMigrated')) return;
+  if ((await getSetting(db, 'theme')) === 'dark') await setSetting(db, 'theme', 'light');
+  await setSetting(db, 'themeMigrated', true);
+}
+
 // Decide what to show: setup, lock screen, or the app shell.
 async function render() {
   const token = ++state.renderToken;
   const db = state.db;
+  await migrateTheme(db);
   applyTheme(await getSetting(db, 'theme'));
   const hasAccount = await hasOwnerAccount(db);
   if (token !== state.renderToken) return;

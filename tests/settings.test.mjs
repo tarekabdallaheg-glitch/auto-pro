@@ -35,7 +35,7 @@ test('getAllSettings merges stored values over defaults', async () => {
     await setSetting(db, 'autoLockMinutes', 15);
     const all = await getAllSettings(db);
     assert.equal(all.autoLockMinutes, 15);
-    assert.equal(all.theme, 'dark');
+    assert.equal(all.theme, 'light');
   } finally {
     await dropDb(db);
   }
