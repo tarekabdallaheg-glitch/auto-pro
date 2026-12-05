@@ -812,3 +812,86 @@ input[type='search'] {
   .more-tile-icon svg { width: 30px; height: 30px; }
   .more-tile-label { font-size: 15px; }
 }
+
+/* ---------- Cashier: one scale for the counter screen ----------
+   Same layout, colours and controls, sized for the screen they are on. Every
+   size below comes from one set of steps, so a wide monitor reads at arm's
+   length and a tablet lands between the phone and the desktop. Phones never
+   match this query, so their cashier stays exactly as it was. */
+@media (min-width: 700px) {
+  body:has(.pos-page) {
+    --pos-text-xs: clamp(11px, 1vw, 13px);
+    --pos-text-sm: clamp(12px, 1.15vw, 15px);
+    --pos-text-md: clamp(13.5px, 1.4vw, 17px);
+    --pos-text-lg: clamp(15px, 1.6vw, 20px);
+    --pos-total: clamp(26px, 2.8vw, 36px);
+    --pos-gap: clamp(8px, 0.8vw, 12px);
+    --pos-pad: clamp(12px, 1.1vw, 16px);
+    --pos-step: clamp(40px, 3.5vw, 48px);
+    --pos-icon: clamp(52px, 4.3vw, 64px);
+    --pos-tile-h: clamp(140px, 11.5vw, 175px);
+    --pos-search: clamp(56px, 4.6vw, 66px);
+    --pos-bar: clamp(56px, 5vw, 70px);
+  }
+
+  /* Search and the count chip above the grid */
+  body:has(.pos-page) .pos-searchbar { min-height: var(--pos-search); padding: 0 var(--pos-pad); gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-searchbar input { font-size: var(--pos-text-md); padding: 10px 0; }
+  body:has(.pos-page) .pos-searchbar svg { width: clamp(18px, 1.6vw, 22px); height: clamp(18px, 1.6vw, 22px); }
+  body:has(.pos-page) .pos-head-count { font-size: var(--pos-text-sm); padding: clamp(5px, 0.45vw, 7px) clamp(12px, 1.1vw, 17px); }
+
+  /* Category chips */
+  /* The chips get bigger with everything else, so on a wide screen they wrap onto a
+     second line instead of running off the edge behind a hidden scrollbar. */
+  body:has(.pos-page) .pos-cats { gap: var(--pos-gap); flex-wrap: wrap; overflow: visible; }
+  body:has(.pos-page) .pos-cat { font-size: var(--pos-text-sm); gap: clamp(6px, 0.55vw, 9px); padding: clamp(9px, 0.85vw, 13px) clamp(14px, 1.3vw, 19px); }
+  body:has(.pos-page) .pos-cat-dot { width: clamp(9px, 0.75vw, 11px); height: clamp(9px, 0.75vw, 11px); }
+  body:has(.pos-page) .pos-cat-count { font-size: var(--pos-text-xs); }
+
+  /* Product tiles */
+  body:has(.pos-page) .pos-grid { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-tile { padding: var(--pos-pad); min-height: var(--pos-tile-h); border-radius: clamp(18px, 1.6vw, 24px); gap: clamp(6px, 0.6vw, 10px); }
+  body:has(.pos-page) .pos-tile-icon { width: var(--pos-icon); height: var(--pos-icon); border-radius: clamp(16px, 1.5vw, 22px); }
+  body:has(.pos-page) .pos-tile-icon svg { width: clamp(32px, 3.2vw, 42px); height: clamp(32px, 3.2vw, 42px); }
+  body:has(.pos-page) .pos-tile-name { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-tile-code { font-size: var(--pos-text-xs); }
+  body:has(.pos-page) .pos-tile-price { font-size: var(--pos-text-lg); }
+  body:has(.pos-page) .pos-stock { font-size: var(--pos-text-xs); padding: clamp(3px, 0.3vw, 5px) clamp(8px, 0.8vw, 11px); }
+
+  /* Cart column */
+  body:has(.pos-page) .pos-panel { padding: var(--pos-pad); gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-panel-head h3 { font-size: var(--pos-text-lg); }
+  body:has(.pos-page) .pos-pill { min-width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-link { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-cart-empty { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-cart-row { padding: clamp(10px, 1vw, 14px); }
+  body:has(.pos-page) .pos-cart-icon { width: clamp(36px, 3.2vw, 44px); height: clamp(36px, 3.2vw, 44px); border-radius: clamp(11px, 1vw, 14px); }
+  body:has(.pos-page) .pos-cart-icon svg { width: clamp(22px, 2vw, 27px); height: clamp(22px, 2vw, 27px); }
+  body:has(.pos-page) .pos-cart-name { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-cart-controls { gap: clamp(6px, 0.55vw, 8px); }
+  body:has(.pos-page) .pos-step { width: var(--pos-step); height: var(--pos-step); font-size: var(--pos-text-lg); border-radius: clamp(12px, 1vw, 15px); }
+  body:has(.pos-page) .pos-qty { font-size: var(--pos-text-lg); min-width: clamp(26px, 2.2vw, 31px); }
+  body:has(.pos-page) .pos-remove { width: clamp(30px, 2.7vw, 36px); height: clamp(30px, 2.7vw, 36px); font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-line-total { font-size: var(--pos-text-xs); }
+  body:has(.pos-page) .pos-line-total strong { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-cart-controls .mini input { width: clamp(70px, 5.6vw, 78px); font-size: var(--pos-text-sm); }
+
+  /* Payment methods and the amount field */
+  body:has(.pos-page) .pos-methods { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-method { min-height: clamp(62px, 5.4vw, 78px); padding: clamp(10px, 1vw, 14px) clamp(12px, 1.1vw, 16px); column-gap: clamp(10px, 0.9vw, 13px); }
+  body:has(.pos-page) .pos-method-icon { width: clamp(54px, 4.8vw, 66px); height: clamp(38px, 3.4vw, 46px); }
+  body:has(.pos-page) .pos-method-label { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-method-amount { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-payfield input { min-height: clamp(54px, 4.6vw, 66px); font-size: clamp(22px, 2.2vw, 28px); }
+  body:has(.pos-page) .pos-quick { gap: var(--pos-gap); }
+  body:has(.pos-page) .pos-quick-btn { min-height: clamp(46px, 4vw, 56px); font-size: var(--pos-text-sm); }
+
+  /* Totals and the pay bar, which is the money line of the screen */
+  body:has(.pos-page) .pos-post-bar { padding: clamp(10px, 0.9vw, 13px) 0 clamp(6px, 0.5vw, 9px); }
+  body:has(.pos-page) .pos-totals .pos-total-main { font-size: var(--pos-text-md); }
+  body:has(.pos-page) .pos-totals .pos-total-main strong { font-size: var(--pos-total); }
+  body:has(.pos-page) .pos-post { min-height: var(--pos-bar); font-size: var(--pos-text-lg); border-radius: clamp(16px, 1.4vw, 20px); }
+  body:has(.pos-page) .pos-exact, body:has(.pos-page) .pos-exactok, body:has(.pos-page) .pos-change, body:has(.pos-page) .pos-due, body:has(.pos-page) .pos-paid { font-size: var(--pos-text-sm); }
+  body:has(.pos-page) .pos-change strong { font-size: clamp(20px, 2vw, 26px); }
+  body:has(.pos-page) .pos-jump { font-size: var(--pos-text-sm); }
+}
