@@ -226,22 +226,34 @@ test('phase 3 screens and the cashier', { skip, timeout: 180000 }, async (t) => 
   await t.test('pos: searching, adding a product and reading the total', async () => {
     const screen = await page.open(base, 'pos');
     assert.ok(await screen.has('الكاشير'), 'the cashier screen renders');
-    await screen.type('#pos-search', 'فلتر');
-    await screen.waitFor("!!document.querySelector('#pos-results [data-add]')");
-    await screen.click('#pos-results [data-add]');
+    await screen.type('#pos-search', 'FLT-001');
+    await screen.waitFor("document.querySelectorAll('#pos-grid [data-add]').length === 1");
+    await screen.click('#pos-grid [data-add]');
     await screen.waitFor("(document.querySelector('#pos-cart')||{}).innerText.includes('250.00')");
     const cart = await screen.evaluate("document.querySelector('#pos-cart').innerText");
-    assert.ok(cart.includes('فلتر زيت تويوتا'), 'the product line');
+    assert.ok(cart.includes('فلتر زيت تويوتا'), `the product line:\n${cart}`);
     assert.ok(cart.includes('متاح 8'), `stock on hand should be 8:\n${cart}`);
     const totals = await screen.evaluate("document.querySelector('#pos-totals').innerText");
     assert.ok(totals.includes('250.00'), `one filter at 250.00:\n${totals}`);
   });
 
+  await t.test('pos: the tile grid shows every product and the chips filter it by category', async () => {
+    const screen = await page.open(base, 'pos');
+    await screen.waitFor("document.querySelectorAll('#pos-grid [data-add]').length === 9");
+    const chips = await screen.evaluate("[...document.querySelectorAll('#pos-cats [data-cat]')].map((b) => b.dataset.cat)");
+    assert.deepEqual([...chips].sort(), ['all', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'cat6'], 'الكل plus one chip per category');
+    await screen.click('[data-cat="cat2"]');
+    await screen.waitFor("document.querySelectorAll('#pos-grid [data-add]').length === 1");
+    const grid = await screen.evaluate("document.querySelector('#pos-grid').innerText");
+    assert.ok(grid.includes('زيت موتور 5W30'), `the oils chip keeps only the oil:\n${grid}`);
+    assert.ok(!grid.includes('فلتر زيت تويوتا'), `and drops the rest:\n${grid}`);
+  });
+
   await t.test('pos: a resumed held cart shows live stock, not the zero it was stored with', async () => {
     const screen = await page.open(base, 'pos');
-    await screen.type('#pos-search', 'فلتر');
-    await screen.waitFor("!!document.querySelector('#pos-results [data-add]')");
-    await screen.click('#pos-results [data-add]');
+    await screen.type('#pos-search', 'FLT-001');
+    await screen.waitFor("document.querySelectorAll('#pos-grid [data-add]').length === 1");
+    await screen.click('#pos-grid [data-add]');
     await screen.waitFor("(document.querySelector('#pos-cart')||{}).innerText.includes('متاح 8')");
     await screen.click('#pos-hold');
     await screen.waitFor("!document.querySelector('#pos-cart').innerText.includes('فلتر')");
@@ -261,5 +273,17 @@ test('phase 3 screens and the cashier', { skip, timeout: 180000 }, async (t) => 
     assert.ok(!cart.includes('متاح 0'), `and never the stored zero:\n${cart}`);
     const heldClosed = await screen.waitFor("getComputedStyle(document.querySelector('#pos-held')).display === 'none'", 4000);
     assert.ok(heldClosed, 'the held-invoice list closes itself after the resume');
+  });
+
+  await t.test('invoice: the printed page carries the brand mark and the right figures', async () => {
+    const screen = await page.open(base, 'invoice-a4');
+    const inner = await screen.evaluate("document.querySelector('#invoice-frame').contentDocument.body.innerText");
+    assert.ok(inner.includes('AUTO PRO'), 'the shop name');
+    assert.ok(inner.includes('INV-000001'), 'the invoice number');
+    assert.ok(inner.includes('700.00'), `the net total:\n${inner.slice(0, 300)}`);
+    const marks = await screen.evaluate("document.querySelectorAll('#invoice-frame').length");
+    assert.equal(marks, 1, 'the invoice renders in its own paper frame');
+    const svg = await screen.evaluate("document.querySelector('#invoice-frame').contentDocument.querySelectorAll('svg.brand-svg').length");
+    assert.equal(svg, 1, 'one brand mark on the page');
   });
 });

@@ -1,4 +1,4 @@
-// AUTO PRO - point of sale screen (cart, customer, mixed payment, hold, print).
+// AUTO PRO - point of sale screen: item tile grid on one side, cart and payment on the other.
 import { escapeHtml, formatMoney, parseEgpToPiastres, friendlyErrorMessage } from '../../core/utilities.js';
 import { getAllSettings } from '../../core/settings.js';
 import { listProducts, findByBarcode } from '../inventory/products-service.js';
@@ -12,46 +12,72 @@ import { confirmModal } from '../../components/modals/confirm-modal.js';
 
 const METHODS = [['cash', 'نقدي'], ['card', 'بطاقة'], ['transfer', 'InstaPay/تحويل'], ['wallet', 'محفظة']];
 
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>';
+
 export async function renderPos(root, { db }) {
   const state = {
     cart: [], customerId: '', payments: { cash: '', card: '', transfer: '', wallet: '' },
     busy: false, requestId: null, lastSaleId: null,
+    catalog: [], catNames: new Map(), activeCat: 'all', term: '',
   };
 
   root.innerHTML = `
-    <section class="page">
-      <header class="page-header"><h2>الكاشير</h2></header>
-      <div class="form-card">
-        <label class="field"><span>ابحث بالاسم أو الكود أو الباركود</span>
-          <input id="pos-search" type="search" autocomplete="off" placeholder="اكتب أو امسح الباركود" /></label>
-        <ul class="list" id="pos-results"></ul>
-      </div>
-      <h3 class="section-title">سلة البيع</h3>
-      <ul class="list" id="pos-cart"></ul>
-      <div class="form-card" id="pos-checkout">
-        <label class="field"><span>العميل</span>
-          <select id="pos-customer"></select></label>
-        <details class="small"><summary class="muted">إضافة عميل جديد</summary>
-          <div class="inline-form">
-            <input id="new-cust-name" placeholder="الاسم" maxlength="80" />
-            <input id="new-cust-phone" placeholder="الهاتف" inputmode="tel" maxlength="30" />
-            <button type="button" class="btn btn-small btn-ghost" id="new-cust-save">حفظ</button>
+    <section class="page pos-page">
+      <header class="page-header pos-header">
+        <h2>الكاشير</h2>
+        <span class="pos-head-count" id="pos-head-count">السلة فاضية</span>
+      </header>
+
+      <div class="pos-layout">
+        <div class="pos-catalog">
+          <div class="pos-searchbar">
+            ${SEARCH_ICON}
+            <input id="pos-search" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الكود أو الباركود" />
           </div>
-        </details>
-        <div class="pay-grid">
-          ${METHODS.map(([k, label]) => `
-            <label class="field"><span>${label} (ج.م)</span>
-              <input inputmode="decimal" data-pay="${k}" placeholder="0" /></label>`).join('')}
+          <div class="pos-cats" id="pos-cats"></div>
+          <div class="pos-grid" id="pos-grid"></div>
+          <p class="muted small pos-empty" id="pos-grid-empty" hidden>لا توجد أصناف مطابقة.</p>
         </div>
-        <div class="totals-box" id="pos-totals"></div>
-        <button type="button" class="btn btn-primary btn-block" id="pos-post">اعتماد الفاتورة</button>
-        <div class="row-2">
-          <button type="button" class="btn btn-ghost" id="pos-hold">تعليق الفاتورة</button>
-          <button type="button" class="btn btn-ghost" id="pos-resume-toggle">المعلقة</button>
-        </div>
-        <ul class="list" id="pos-held" hidden></ul>
-        <div id="pos-after"></div>
+
+        <aside class="pos-panel" id="pos-panel">
+          <div class="pos-panel-head">
+            <h3>سلة البيع <span class="pos-pill" id="pos-cart-count">0</span></h3>
+            <button type="button" class="pos-link" id="pos-clear">إفراغ</button>
+          </div>
+          <ul class="list" id="pos-cart"></ul>
+
+          <div class="pos-checkout" id="pos-checkout">
+            <label class="field"><span>العميل</span>
+              <select id="pos-customer"></select></label>
+            <details class="small"><summary class="muted">إضافة عميل جديد</summary>
+              <div class="inline-form">
+                <input id="new-cust-name" placeholder="الاسم" maxlength="80" />
+                <input id="new-cust-phone" placeholder="الهاتف" inputmode="tel" maxlength="30" />
+                <button type="button" class="btn btn-small btn-ghost" id="new-cust-save">حفظ</button>
+              </div>
+            </details>
+            <div class="pay-grid">
+              ${METHODS.map(([k, label]) => `
+                <label class="field"><span>${label} (ج.م)</span>
+                  <input inputmode="decimal" data-pay="${k}" placeholder="0" /></label>`).join('')}
+            </div>
+            <button type="button" class="btn btn-ghost btn-block pos-exact" id="pos-pay-exact">الباقي نقدًا</button>
+            <div class="totals-box pos-totals" id="pos-totals"></div>
+            <button type="button" class="btn btn-primary btn-block pos-post" id="pos-post">اعتماد الفاتورة</button>
+            <div class="row-2">
+              <button type="button" class="btn btn-ghost" id="pos-hold">تعليق الفاتورة</button>
+              <button type="button" class="btn btn-ghost" id="pos-resume-toggle">المعلقة</button>
+            </div>
+            <ul class="list" id="pos-held" hidden></ul>
+            <div id="pos-after"></div>
+          </div>
+        </aside>
       </div>
+
+      <button type="button" class="pos-jump" id="pos-jump" hidden>
+        <span id="pos-jump-count">السلة</span>
+        <span id="pos-jump-total"></span>
+      </button>
     </section>`;
 
   const $ = (sel) => root.querySelector(sel);
@@ -77,9 +103,20 @@ export async function renderPos(root, { db }) {
     const warn = t.due < 0 ? `<p class="error-line">المدفوع أكبر من الإجمالي</p>` : '';
     const credit = t.due > 0 ? `<p class="muted small">باقي ${escapeHtml(formatMoney(t.due))} سيُسجَّل آجلاً على العميل${state.customerId ? '' : ' (اختر عميلاً)'}</p>` : '';
     $('#pos-totals').innerHTML = `
-      <div><span>الإجمالي</span><strong>${escapeHtml(formatMoney(t.subtotal))}</strong></div>
+      <div class="pos-total-main"><span>الإجمالي</span><strong>${escapeHtml(formatMoney(t.subtotal))}</strong></div>
       <div><span>المدفوع</span><span>${escapeHtml(formatMoney(t.paid))}</span></div>
       ${warn}${credit}`;
+  }
+
+  // The little summary that follows the cashier on a phone: how many items, how much, one tap to the cart.
+  function renderJump() {
+    const t = totals();
+    const count = state.cart.reduce((a, l) => a + l.qty, 0);
+    $('#pos-jump-count').textContent = count ? `${count} صنف` : 'السلة';
+    $('#pos-jump-total').textContent = count ? formatMoney(t.subtotal) : '';
+    $('#pos-jump').hidden = count === 0;
+    $('#pos-cart-count').textContent = String(count);
+    $('#pos-head-count').textContent = count ? `${count} صنف · ${formatMoney(t.subtotal)}` : 'السلة فاضية';
   }
 
   async function renderCart() {
@@ -89,39 +126,98 @@ export async function renderPos(root, { db }) {
     for (const line of state.cart) line.onHand = onHandMap.get(line.productId) || 0;
     const box = $('#pos-cart');
     if (!state.cart.length) {
-      box.innerHTML = '<li class="muted">السلة فارغة. ابحث عن صنف لإضافته.</li>';
+      box.innerHTML = `<li class="pos-cart-empty">
+        <span class="pos-cart-empty-icon">${SEARCH_ICON}</span>
+        <span>السلة فاضية. دوس على صنف من الشبكة عشان يضاف.</span>
+      </li>`;
     } else {
       box.innerHTML = state.cart.map((l, i) => `
-        <li class="cart-row">
+        <li class="cart-row pos-cart-row">
           <div class="cart-head">
             <strong>${escapeHtml(l.name)}</strong>
-            <span class="muted small">متاح ${l.onHand}</span>
+            <span class="pos-cart-meta">
+              <span class="pos-stock ${l.onHand > 0 ? '' : 'is-out'}">متاح ${l.onHand}</span>
+              <button type="button" class="pos-remove" data-rm="${i}" aria-label="حذف">✕</button>
+            </span>
           </div>
-          <div class="cart-controls">
-            <button type="button" class="btn btn-small btn-ghost" data-qty="-1" data-i="${i}">−</button>
-            <span class="qty">${l.qty}</span>
-            <button type="button" class="btn btn-small btn-ghost" data-qty="1" data-i="${i}">+</button>
+          <div class="cart-controls pos-cart-controls">
+            <button type="button" class="pos-step" data-qty="-1" data-i="${i}" aria-label="أنقص">−</button>
+            <span class="qty pos-qty">${l.qty}</span>
+            <button type="button" class="pos-step" data-qty="1" data-i="${i}" aria-label="أزيد">+</button>
             <label class="mini"><span>السعر</span><input data-price="${i}" inputmode="decimal" value="${(l.unitPrice / 100).toFixed(2)}" /></label>
             <label class="mini"><span>خصم</span><input data-disc="${i}" inputmode="decimal" value="${(l.discount / 100).toFixed(2)}" /></label>
-            <button type="button" class="btn btn-small btn-danger" data-rm="${i}">حذف</button>
           </div>
-          <div class="muted small">الإجمالي: ${escapeHtml(formatMoney(lineTotal(l)))}</div>
+          <div class="pos-line-total">الإجمالي: ${escapeHtml(formatMoney(lineTotal(l)))}</div>
         </li>`).join('');
     }
     renderTotals();
+    renderJump();
+    $('#pos-panel').classList.toggle('is-idle', state.cart.length === 0);
   }
 
-  async function renderResults(query) {
-    const q = query.trim();
-    if (!q) { $('#pos-results').innerHTML = ''; return; }
-    const rows = await listProducts(db, q, { limit: 12, activeOnly: true });
-    $('#pos-results').innerHTML = rows.length
-      ? rows.map((p) => `
-        <li><button type="button" class="list-row list-button" data-add="${escapeHtml(p.id)}">
-          <span>${escapeHtml(p.name)} <span class="muted small">${escapeHtml(p.code)}</span></span>
-          <span class="small ${p.onHand > 0 ? '' : 'error-text'}">${escapeHtml(formatMoney(p.priceSalePiastres))} · متاح ${p.onHand}</span>
-        </button></li>`).join('')
-      : '<li class="muted">لا توجد نتائج</li>';
+  // The catalogue behind the tile grid: every active product with its live stock plus the category
+  // names, loaded once and filtered in memory so a tap answers immediately.
+  async function loadCatalog() {
+    const [rows, categories] = await Promise.all([
+      listProducts(db, '', { limit: 1000, activeOnly: true }),
+      db.categories.toArray(),
+    ]);
+    state.catalog = rows;
+    state.catNames = new Map(categories.map((c) => [c.id, c.name]));
+    drawCategories();
+    drawGrid();
+  }
+
+  // A steady colour per category, so the tiles read as groups without turning into a rainbow.
+  function toneOf(key) {
+    let n = 0;
+    for (const ch of String(key || '')) n += ch.codePointAt(0);
+    return n % 4;
+  }
+
+  function categoryChips() {
+    const counts = new Map();
+    for (const p of state.catalog) {
+      const key = p.categoryId || '';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    const named = [...counts.keys()].filter(Boolean)
+      .map((id) => ({ id, label: state.catNames.get(id) || 'تصنيف', count: counts.get(id) }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'ar'));
+    const chips = [{ id: 'all', label: 'الكل', count: state.catalog.length }, ...named];
+    if (counts.has('')) chips.push({ id: 'none', label: 'بدون تصنيف', count: counts.get('') });
+    return chips;
+  }
+
+  function drawCategories() {
+    $('#pos-cats').innerHTML = categoryChips().map((c) => `
+      <button type="button" class="pos-cat ${state.activeCat === c.id ? 'is-on' : ''}" data-cat="${escapeHtml(c.id)}">
+        <span>${escapeHtml(c.label)}</span><span class="pos-cat-count">${c.count}</span>
+      </button>`).join('');
+  }
+
+  function visibleProducts() {
+    const q = state.term.trim().toLowerCase();
+    return state.catalog.filter((p) => {
+      if (state.activeCat !== 'all' && (p.categoryId || 'none') !== state.activeCat) return false;
+      if (!q) return true;
+      return [p.name, p.code, p.partNumber, p.barcode].some((v) => v && String(v).toLowerCase().includes(q));
+    });
+  }
+
+  function drawGrid() {
+    const rows = visibleProducts().slice(0, 200);
+    $('#pos-grid').innerHTML = rows.map((p) => `
+      <button type="button" class="pos-tile" data-add="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}">
+        <span class="pos-tile-top">
+          <span class="pos-tile-icon tone-${toneOf(p.categoryId)}">${escapeHtml([...p.name][0] || '?')}</span>
+          <span class="pos-stock ${p.onHand > 0 ? '' : 'is-out'}">${p.onHand > 0 ? `متاح ${p.onHand}` : 'خلص'}</span>
+        </span>
+        <span class="pos-tile-name">${escapeHtml(p.name)}</span>
+        <span class="pos-tile-code">${escapeHtml(p.code || '')}</span>
+        <span class="pos-tile-price">${escapeHtml(formatMoney(p.priceSalePiastres))}</span>
+      </button>`).join('');
+    $('#pos-grid-empty').hidden = rows.length > 0;
   }
 
   async function addToCart(productId) {
@@ -132,6 +228,19 @@ export async function renderPos(root, { db }) {
     if (existing) existing.qty += 1;
     else state.cart.push({ productId: p.id, name: p.name, unitPrice: p.priceSalePiastres, discount: 0, qty: 1, onHand });
     renderCart();
+  }
+
+  // One tap for the common case: put the rest of the bill on cash.
+  function fillExact() {
+    const t = totals();
+    const other = Object.entries(state.payments)
+      .filter(([k]) => k !== 'cash')
+      .reduce((a, [, v]) => a + (parseEgpToPiastres(v) ?? 0), 0);
+    const need = Math.max(0, t.subtotal - other);
+    state.payments.cash = (need / 100).toFixed(2);
+    const el = root.querySelector('[data-pay="cash"]');
+    if (el) el.value = state.payments.cash;
+    renderTotals();
   }
 
   function setLastSaleActions(saleId) {
@@ -189,7 +298,8 @@ export async function renderPos(root, { db }) {
       state.requestId = null;
       root.querySelectorAll('[data-pay]').forEach((el) => { el.value = ''; });
       $('#pos-search').value = '';
-      $('#pos-results').innerHTML = '';
+      state.term = '';
+      await loadCatalog();
       renderCart();
       setLastSaleActions(res.saleId);
       await loadCustomers(state.customerId);
@@ -205,7 +315,8 @@ export async function renderPos(root, { db }) {
   let searchTimer = null;
   $('#pos-search').addEventListener('input', (e) => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => renderResults(e.target.value), 150);
+    const value = e.target.value;
+    searchTimer = setTimeout(() => { state.term = value; drawGrid(); }, 120);
   });
   $('#pos-search').addEventListener('keydown', async (e) => {
     if (e.key !== 'Enter') return;
@@ -215,12 +326,34 @@ export async function renderPos(root, { db }) {
     if (byBarcode) {
       await addToCart(byBarcode.id);
       e.target.value = '';
-      $('#pos-results').innerHTML = '';
+      state.term = '';
+      drawGrid();
     }
   });
-  $('#pos-results').addEventListener('click', (e) => {
-    const id = e.target.closest('[data-add]')?.dataset.add;
-    if (id) addToCart(id);
+  $('#pos-grid').addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-add]');
+    if (!tile) return;
+    tile.classList.add('is-added');
+    setTimeout(() => tile.classList.remove('is-added'), 320);
+    addToCart(tile.dataset.add);
+  });
+  $('#pos-cats').addEventListener('click', (e) => {
+    const id = e.target.closest('[data-cat]')?.dataset.cat;
+    if (!id || id === state.activeCat) return;
+    state.activeCat = id;
+    drawCategories();
+    drawGrid();
+  });
+  $('#pos-jump').addEventListener('click', () => {
+    $('#pos-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#pos-pay-exact').addEventListener('click', fillExact);
+  $('#pos-clear').addEventListener('click', async () => {
+    if (!state.cart.length) return;
+    const ok = await confirmModal({ title: 'إفراغ السلة', message: 'هتتشال كل الأصناف من السلة. متابعة؟', confirmText: 'إفراغ' });
+    if (!ok) return;
+    state.cart = [];
+    renderCart();
   });
   $('#pos-cart').addEventListener('click', (e) => {
     const t = e.target;
@@ -311,5 +444,8 @@ export async function renderPos(root, { db }) {
   });
 
   await loadCustomers();
+  await loadCatalog();
   renderCart();
+  // A cashier on a tablet or desktop scans with a keyboard, so the search box starts focused there.
+  if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) $('#pos-search').focus();
 }

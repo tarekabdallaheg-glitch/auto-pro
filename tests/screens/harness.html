@@ -11,12 +11,14 @@
 <div id="harness-error" style="color:#900;font:12px monospace;white-space:pre-wrap"></div>
 <main class="content" id="app"></main>
 <script type="module">
-// Test fixture: opens the database, seeds demo data once, then renders one phase 3 screen.
+// Test fixture: opens the database, seeds demo data once, then renders one screen.
 import { createAppDatabase } from '/src/core/database.js';
-import { seedDefaultSettings } from '/src/core/settings.js';
+import { seedDefaultSettings, setSetting } from '/src/core/settings.js';
 import { ensureDefaultWarehouse } from '/src/modules/inventory/stock-service.js';
 import { renderPhase3 } from '/src/modules/phase3/registry.js';
 import { renderPos } from '/src/modules/pos/pos-view.js';
+import { buildInvoiceHtml } from '/src/modules/invoices/invoice-printer.js';
+import { loadInvoiceForOutput } from '/src/modules/invoices/invoice-actions.js';
 import { seed } from '/tests/screens/seed.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -29,9 +31,32 @@ try {
   await seedDefaultSettings(db);
   await ensureDefaultWarehouse(db);
   if ((await db.products.count()) === 0) await seed(db);
-  // "pos" renders the phase 2 cashier screen; everything else comes from the phase 3 registry.
-  if (route === 'pos') await renderPos(root, { db });
-  else await renderPhase3(root, route, { db, navigate() {}, onLock() {}, onRestored() {} });
+
+  if (route.startsWith('invoice')) {
+    // A paper preview: the real invoice HTML in an iframe sized to the paper, on a desk-grey page.
+    await setSetting(db, 'businessPhone', '0100 000 0000');
+    await setSetting(db, 'businessAddress', 'شارع الجمهورية، الفيوم');
+    const paper = route === 'invoice-80' ? '80' : route === 'invoice-58' ? '58' : 'a4';
+    const { detail, settings } = await loadInvoiceForOutput(db, 'sa1');
+    const html = buildInvoiceHtml(detail, settings, paper);
+    const width = paper === 'a4' ? 794 : paper === '80' ? 302 : 219;
+    document.body.style.background = '#e9edf2';
+    document.body.style.margin = '0';
+    const frame = document.createElement('iframe');
+    frame.id = 'invoice-frame';
+    frame.style.cssText = `display:block;width:${width}px;max-width:100%;height:100vh;border:0;background:#fff;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.12)`;
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write(html);
+    doc.close();
+  } else if (route === 'pos') {
+    // The phase 2 cashier screen, with the phase 3 fixes.
+    await renderPos(root, { db });
+  } else {
+    await renderPhase3(root, route, { db, navigate() {}, onLock() {}, onRestored() {} });
+  }
+
   await new Promise((r) => setTimeout(r, 300));
   window.__db = db;
   document.body.dataset.ready = '1';
