@@ -920,7 +920,36 @@ input[type='search'] {
 
   /* The cart column is a fixed height: the lines scroll, the money stays. */
   body:has(.pos-page) .pos-panel { position: static; max-height: none; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-  body:has(.pos-page) #pos-cart { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* A cart line is two rows: the product on top, its numbers under it. The strip
+     is a whole number of lines tall and snaps to the line, so a line is never
+     cut in half. */
+  body:has(.pos-page) #pos-cart {
+    --cart-line: 70px;
+    flex: 0 0 auto; height: calc(var(--cart-line) * 2 + 8px); overflow-y: auto;
+    grid-auto-rows: var(--cart-line); align-content: start;
+    scroll-snap-type: y mandatory;
+  }
+  body:has(.pos-page) #pos-cart:has(.pos-cart-empty) { height: auto; grid-auto-rows: auto; }
+  body:has(.pos-page) .pos-cart-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: center;
+    padding: 6px 10px; overflow: hidden; scroll-snap-align: start;
+  }
+  body:has(.pos-page) .pos-cart-row .cart-head { grid-column: 1 / 3; gap: 8px; min-height: 26px; }
+  body:has(.pos-page) .pos-cart-icon { width: 26px; height: 26px; border-radius: 8px; }
+  body:has(.pos-page) .pos-cart-icon svg { width: 16px; height: 16px; }
+  body:has(.pos-page) .pos-cart-name { line-height: 1.15; }
+  body:has(.pos-page) .pos-cart-meta { gap: 6px; }
+  body:has(.pos-page) .pos-stock { font-size: 11px; padding: 1px 6px; }
+  body:has(.pos-page) .pos-remove { width: 24px; height: 24px; font-size: 12px; }
+  body:has(.pos-page) .pos-cart-controls { grid-column: 1 / 2; flex-wrap: nowrap; gap: 5px; align-items: center; }
+  body:has(.pos-page) .pos-cart-controls .pos-step { width: 26px; height: 26px; font-size: 16px; border-radius: 8px; }
+  body:has(.pos-page) .pos-cart-controls .pos-qty { font-size: 17px; line-height: 1.1; min-width: 20px; }
+  body:has(.pos-page) .pos-cart-controls .mini { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  body:has(.pos-page) .pos-cart-controls .mini input { width: 62px; height: 26px; min-height: 26px; font-size: 13px; padding: 2px 6px; }
+  body:has(.pos-page) .pos-line-total { grid-column: 2 / 3; margin: 0; justify-content: flex-end; gap: 6px; }
+  body:has(.pos-page) .pos-line-total > span { display: none; }
+  body:has(.pos-page) .pos-line-total strong { line-height: 1.1; }
 
   /* The whole checkout has to be visible at once, so it wraps into compact rows
      instead of one tall stack: customer, new customer and the amount share a row,
@@ -975,7 +1004,7 @@ input[type='search'] {
   body:has(.pos-page) .pos-post-bar { display: flex; align-items: center; gap: 10px; }
   body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
   body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
-  body:has(.pos-page) #pos-cart { min-height: 96px; }
+  body:has(.pos-page) #pos-cart { height: var(--cart-line); }
   body:has(.pos-page) .pos-checkout { gap: 4px; }
   body:has(.pos-page) .pos-checkout > .field > select,
   body:has(.pos-page) .pos-checkout > .field > input { height: 42px; min-height: 42px; padding: 6px 10px; }
