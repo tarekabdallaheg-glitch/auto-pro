@@ -6,8 +6,7 @@ import {
 import { resolveRange, METHOD_LABELS, METHODS, toCsv } from './common.js';
 import { EXPENSE_CATEGORIES } from '../expenses/expenses-service.js';
 import {
-  page, stats, table, cell, money, rangeButtons, notifyOk, downloadCsv,
-} from './ui.js';
+  page, stats, table, cell, money, rangeButtons, notifyOk, downloadCsv, egp } from './ui.js';
 
 export async function renderReports(root, { db }) {
   const state = { range: 'month' };
@@ -42,10 +41,10 @@ export async function renderReports(root, { db }) {
 
     $('#rpt-summary').innerHTML = `
       ${stats([
-        { label: 'الإيراد', value: `${(sum.revenuePiastres / 100).toFixed(2)} ج.م`, hint: `مبيعات ${(sum.sales.netPiastres / 100).toFixed(2)} + صيانة ${(sum.workshop.revenuePiastres / 100).toFixed(2)}` },
-        { label: 'مجمل الربح', value: `${(sum.grossProfitPiastres / 100).toFixed(2)} ج.م`, tone: 'good' },
-        { label: 'المصروفات', value: `${(sum.expenses.totalPiastres / 100).toFixed(2)} ج.م`, tone: 'danger' },
-        { label: 'صافي الربح', value: `${(sum.netProfitPiastres / 100).toFixed(2)} ج.م`, tone: sum.netProfitPiastres >= 0 ? 'good' : 'danger' },
+        { label: 'الإيراد', value: `${egp(sum.revenuePiastres)}`, hint: `مبيعات ${egp(sum.sales.netPiastres)} + صيانة ${egp(sum.workshop.revenuePiastres)}` },
+        { label: 'مجمل الربح', value: `${egp(sum.grossProfitPiastres)}`, tone: 'good' },
+        { label: 'المصروفات', value: `${egp(sum.expenses.totalPiastres)}`, tone: 'danger' },
+        { label: 'صافي الربح', value: `${egp(sum.netProfitPiastres)}`, tone: sum.netProfitPiastres >= 0 ? 'good' : 'danger' },
         { label: 'فواتير البيع', value: String(sum.sales.count) },
         { label: 'أوامر شغل مغلقة', value: String(sum.workshop.count) },
       ])}
@@ -71,7 +70,7 @@ export async function renderReports(root, { db }) {
 
     $('#rpt-stock').innerHTML = `
       ${stats([
-        { label: 'قيمة المخزون بالتكلفة', value: `${(stock.valuationPiastres / 100).toFixed(2)} ج.م`, tone: 'gold' },
+        { label: 'قيمة المخزون بالتكلفة', value: `${egp(stock.valuationPiastres)}`, tone: 'gold' },
         { label: 'عدد الأصناف النشطة', value: String(stock.productCount) },
         { label: 'أصناف عند الحد الأدنى', value: String(stock.low.length), tone: stock.low.length ? 'danger' : 'good' },
       ])}
@@ -81,8 +80,8 @@ export async function renderReports(root, { db }) {
 
     $('#rpt-accounts').innerHTML = `
       ${stats([
-        { label: 'مستحق على العملاء', value: `${(accounts.receivablesPiastres / 100).toFixed(2)} ج.م`, tone: 'danger' },
-        { label: 'مستحق للموردين', value: `${(accounts.payablesPiastres / 100).toFixed(2)} ج.م`, tone: 'warning' },
+        { label: 'مستحق على العملاء', value: `${egp(accounts.receivablesPiastres)}`, tone: 'danger' },
+        { label: 'مستحق للموردين', value: `${egp(accounts.payablesPiastres)}`, tone: 'warning' },
       ])}
       <h4 class="section-title">أكبر المدينين</h4>
       ${table(['العميل', 'المستحق'], accounts.debtors.map((c) => [cell(c.name), money(c.balancePiastres)]), 'لا يوجد مدينون.')}

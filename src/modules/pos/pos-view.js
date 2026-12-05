@@ -2,6 +2,7 @@
 import { escapeHtml, formatMoney, parseEgpToPiastres, friendlyErrorMessage } from '../../core/utilities.js';
 import { getAllSettings } from '../../core/settings.js';
 import { listProducts, findByBarcode } from '../inventory/products-service.js';
+import { getOnHandMap } from '../inventory/stock-service.js';
 import { postSale, holdCart, listHeldCarts, resumeHeldCart, getSaleDetail } from './sales-service.js';
 import { listCustomers, createCustomer } from '../customers/parties-service.js';
 import { buildInvoiceHtml, printHtml } from '../invoices/invoice-printer.js';
@@ -81,7 +82,11 @@ export async function renderPos(root, { db }) {
       ${warn}${credit}`;
   }
 
-  function renderCart() {
+  async function renderCart() {
+    // Read the live stock on every draw, so a resumed held cart shows the real availability
+    // instead of the "متاح 0" it was stored with.
+    const onHandMap = await getOnHandMap(db);
+    for (const line of state.cart) line.onHand = onHandMap.get(line.productId) || 0;
     const box = $('#pos-cart');
     if (!state.cart.length) {
       box.innerHTML = '<li class="muted">السلة فارغة. ابحث عن صنف لإضافته.</li>';

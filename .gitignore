@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+package-lock.json.bak
+
+# logs and OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# test and browser artifacts
+coverage/
+test-results/
+playwright-report/
+*.tmp
+*.orig
+*.rej
+
+# local downloads and backups
+/downloads/
+*.bak
+*.backup.json

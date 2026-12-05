@@ -4,8 +4,7 @@ import { getBalances, addCashEntry, transferBetween, getLedger, summarizeLedger,
 import { resolveRange, METHOD_LABELS, METHODS, toCsv } from './common.js';
 import {
   page, stats, table, cell, money, methodField, amountField, textField, rangeButtons,
-  notifyOk, notifyError, piastresOrNull, downloadCsv,
-} from './ui.js';
+  notifyOk, notifyError, piastresOrNull, downloadCsv, egp } from './ui.js';
 
 export async function renderTreasury(root, { db }) {
   const state = { range: 'month', type: '', method: '' };
@@ -53,11 +52,11 @@ export async function renderTreasury(root, { db }) {
   async function drawBalances() {
     const b = await getBalances(db);
     $('#trs-balances').innerHTML = stats([
-      { label: 'نقدي', value: `${(b.cash / 100).toFixed(2)} ج.م`, tone: 'gold' },
-      { label: 'بطاقة', value: `${(b.card / 100).toFixed(2)} ج.م` },
-      { label: 'InstaPay/تحويل', value: `${(b.transfer / 100).toFixed(2)} ج.م` },
-      { label: 'محفظة', value: `${(b.wallet / 100).toFixed(2)} ج.م` },
-      { label: 'الإجمالي', value: `${(b.total / 100).toFixed(2)} ج.م`, hint: 'يشمل رصيد بداية الخزينة من الإعدادات' },
+      { label: 'نقدي', value: `${egp(b.cash)}`, tone: 'gold' },
+      { label: 'بطاقة', value: `${egp(b.card)}` },
+      { label: 'InstaPay/تحويل', value: `${egp(b.transfer)}` },
+      { label: 'محفظة', value: `${egp(b.wallet)}` },
+      { label: 'الإجمالي', value: `${egp(b.total)}`, hint: 'يشمل رصيد بداية الخزينة من الإعدادات' },
     ]);
   }
 
@@ -68,9 +67,9 @@ export async function renderTreasury(root, { db }) {
       summarizeLedger(db, range),
     ]);
     $('#trs-summary').innerHTML = stats([
-      { label: 'داخل', value: `${(sum.in / 100).toFixed(2)} ج.م`, tone: 'good' },
-      { label: 'خارج', value: `${(sum.out / 100).toFixed(2)} ج.م`, tone: 'danger' },
-      { label: 'الصافي', value: `${(sum.net / 100).toFixed(2)} ج.م` },
+      { label: 'داخل', value: `${egp(sum.in)}`, tone: 'good' },
+      { label: 'خارج', value: `${egp(sum.out)}`, tone: 'danger' },
+      { label: 'الصافي', value: `${egp(sum.net)}` },
     ]);
     $('#trs-ledger').innerHTML = table(
       ['التاريخ', 'النوع', 'البيان', 'الخزينة', 'داخل', 'خارج'],

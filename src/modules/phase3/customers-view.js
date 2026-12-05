@@ -6,8 +6,7 @@ import { WO_STATUS } from '../workshop/workshop-service.js';
 import { METHOD_LABELS, toCsv } from './common.js';
 import {
   page, stats, table, cell, money, methodField, amountField, textField,
-  notifyOk, notifyError, piastresOrNull, downloadCsv,
-} from './ui.js';
+  notifyOk, notifyError, piastresOrNull, downloadCsv, egp } from './ui.js';
 
 export async function renderCustomers(root, { db }) {
   const state = { query: '', selectedId: null };
@@ -35,7 +34,7 @@ export async function renderCustomers(root, { db }) {
     const debtors = await listDebtors(db);
     const total = debtors.reduce((a, c) => a + c.balancePiastres, 0);
     $('#cus-debtors').innerHTML = stats([
-      { label: 'إجمالي المستحق على العملاء', value: `${(total / 100).toFixed(2)} ج.م`, tone: total > 0 ? 'danger' : 'good' },
+      { label: 'إجمالي المستحق على العملاء', value: `${egp(total)}`, tone: total > 0 ? 'danger' : 'good' },
       { label: 'عدد المدينين', value: String(debtors.length) },
     ]);
   }
@@ -84,7 +83,7 @@ export async function renderCustomers(root, { db }) {
     box.innerHTML = `
       <h3 class="section-title">${escapeHtml(customer.name)}</h3>
       ${stats([
-        { label: 'المستحق', value: `${((customer.balancePiastres || 0) / 100).toFixed(2)} ج.م`, tone: (customer.balancePiastres || 0) > 0 ? 'danger' : 'good' },
+        { label: 'المستحق', value: `${egp((customer.balancePiastres || 0))}`, tone: (customer.balancePiastres || 0) > 0 ? 'danger' : 'good' },
         { label: 'عدد الفواتير', value: String(st.sales.length) },
         { label: 'عدد أوامر الشغل', value: String(st.workOrders.length) },
       ])}
@@ -125,7 +124,7 @@ export async function renderCustomers(root, { db }) {
           method: box.querySelector('#cus-pay-method').value,
           note: box.querySelector('#cus-pay-note').value,
         });
-        notifyOk(`تم التحصيل - الباقي ${(res.remaining / 100).toFixed(2)} ج.م`);
+        notifyOk(`تم التحصيل - الباقي ${egp(res.remaining)}`);
         await drawDebtors();
         await drawList();
         await drawDetail();

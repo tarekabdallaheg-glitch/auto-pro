@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>screens harness</title>
+<link rel="stylesheet" href="/src/styles/main.css" />
+<script src="/src/assets/vendor/dexie.min.js"></script>
+</head>
+<body>
+<div id="harness-error" style="color:#900;font:12px monospace;white-space:pre-wrap"></div>
+<main class="content" id="app"></main>
+<script type="module">
+// Test fixture: opens the database, seeds demo data once, then renders one phase 3 screen.
+import { createAppDatabase } from '/src/core/database.js';
+import { seedDefaultSettings } from '/src/core/settings.js';
+import { ensureDefaultWarehouse } from '/src/modules/inventory/stock-service.js';
+import { renderPhase3 } from '/src/modules/phase3/registry.js';
+import { renderPos } from '/src/modules/pos/pos-view.js';
+import { seed } from '/tests/screens/seed.mjs';
+
+const params = new URLSearchParams(location.search);
+const route = params.get('route') || 'phase3';
+const root = document.getElementById('app');
+
+try {
+  const db = createAppDatabase(`ScreensDB_${route}`);
+  await db.open();
+  await seedDefaultSettings(db);
+  await ensureDefaultWarehouse(db);
+  if ((await db.products.count()) === 0) await seed(db);
+  // "pos" renders the phase 2 cashier screen; everything else comes from the phase 3 registry.
+  if (route === 'pos') await renderPos(root, { db });
+  else await renderPhase3(root, route, { db, navigate() {}, onLock() {}, onRestored() {} });
+  await new Promise((r) => setTimeout(r, 300));
+  window.__db = db;
+  document.body.dataset.ready = '1';
+  document.title = `ready:${route}`;
+} catch (err) {
+  document.getElementById('harness-error').textContent = `HARNESS ERROR: ${err && err.stack ? err.stack : err}`;
+  document.title = 'error';
+}
+</script>
+</body>
+</html>

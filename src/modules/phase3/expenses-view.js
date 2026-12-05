@@ -4,8 +4,7 @@ import { addExpense, voidExpense, listExpenses, expenseTotals, EXPENSE_CATEGORIE
 import { resolveRange, METHOD_LABELS, toCsv } from './common.js';
 import {
   page, stats, table, cell, money, methodField, amountField, textField, rangeButtons,
-  notifyOk, notifyError, piastresOrNull, askText, downloadCsv, todayInputValue,
-} from './ui.js';
+  notifyOk, notifyError, piastresOrNull, askText, downloadCsv, todayInputValue, egp } from './ui.js';
 
 export async function renderExpenses(root, { db }) {
   const state = { range: 'month' };
@@ -41,7 +40,7 @@ export async function renderExpenses(root, { db }) {
       .join('');
     $('#exp-totals').innerHTML = `
       ${stats([
-        { label: 'إجمالي المصروفات', value: `${(totals.total / 100).toFixed(2)} ج.م`, tone: 'danger' },
+        { label: 'إجمالي المصروفات', value: `${egp(totals.total)}`, tone: 'danger' },
         { label: 'عدد الحركات', value: String(totals.count) },
       ])}
       <ul class="list">${catRows || '<li class="list-row list-row-disabled"><span class="muted">لا توجد مصروفات</span></li>'}</ul>`;
