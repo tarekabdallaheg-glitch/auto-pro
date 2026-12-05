@@ -910,7 +910,7 @@ input[type='search'] {
   }
   body:has(.pos-page) .pos-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   body:has(.pos-page) .pos-header { flex: 0 0 auto; }
-  body:has(.pos-page) .pos-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  body:has(.pos-page) .pos-layout { flex: 1 1 auto; min-height: 0; align-items: stretch; grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 520px); }
 
   /* Only the tiles scroll, and only inside their own box. */
   body:has(.pos-page) .pos-catalog { display: flex; flex-direction: column; min-height: 0; }
@@ -920,11 +920,45 @@ input[type='search'] {
 
   /* The cart column is a fixed height: the lines scroll, the money stays. */
   body:has(.pos-page) .pos-panel { position: static; max-height: none; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-  body:has(.pos-page) #pos-cart { flex: 1 1 30%; min-height: 96px; overflow-y: auto; }
-  body:has(.pos-page) .pos-checkout { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  /* The quick amounts fit on one line, which keeps the checkout shorter. */
-  body:has(.pos-page) .pos-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  body:has(.pos-page) .pos-quick-btn.is-exact,
+  body:has(.pos-page) #pos-cart { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+  /* The whole checkout has to be visible at once, so it wraps into compact rows
+     instead of one tall stack: customer, new customer and the amount share a row,
+     the methods and the quick amounts each take one row. */
+  body:has(.pos-page) .pos-checkout { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; overflow: visible; }
+  body:has(.pos-page) .pos-checkout > .field { flex: 1 1 40%; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  body:has(.pos-page) .pos-checkout > .field > span { flex: 0 0 auto; white-space: nowrap; }
+  body:has(.pos-page) .pos-checkout > .field[hidden] { display: none; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-checkout > details { flex: 1 1 30%; min-width: 0; margin: 0; order: 2; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { min-height: 42px; }
+  body:has(.pos-page) .pos-checkout > #pos-after:empty { display: none; }
+  body:has(.pos-page) .pos-checkout > .pos-methods,
+  body:has(.pos-page) .pos-checkout > .pos-quick,
+  body:has(.pos-page) .pos-checkout > .pos-post-bar { flex: 1 1 100%; }
+  body:has(.pos-page) .pos-checkout > .btn { flex: 1 1 30%; min-height: 42px; order: 1; }
+  /* The money line is one row: the total on the right, the pay button on the left. */
+  body:has(.pos-page) .pos-post-bar { position: static; display: flex; align-items: center; gap: 10px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-totals > div { white-space: nowrap; }
+  body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: clamp(20px, 1.9vw, 24px); }
+  body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
+  body:has(.pos-page) .pos-methods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  /* Four narrow tiles: the icon sits above the name, so "InstaPay" fits inside
+     its own tile instead of spilling over the next one. */
+  body:has(.pos-page) .pos-method {
+    min-height: 54px; padding: 6px 8px; column-gap: 0; row-gap: 3px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; justify-items: center;
+  }
+  body:has(.pos-page) .pos-method-icon { grid-row: auto; width: 32px; height: 24px; }
+  body:has(.pos-page) .pos-method-label { font-size: 13px; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:has(.pos-page) .pos-method-amount { font-size: 11px; line-height: 1.1; min-height: 0; }
+  /* One row of quick amounts: "المتبقي كله" takes two cells so its label fits. */
+  body:has(.pos-page) .pos-quick { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  body:has(.pos-page) .pos-quick-btn { min-height: 38px; font-size: 13px; padding: 0 4px; }
+  body:has(.pos-page) .pos-quick-btn.is-exact { grid-column: span 2; }
   body:has(.pos-page) .pos-quick-btn.is-clear { grid-column: span 1; }
   /* A wheel over one region stays in that region; nothing hands the scroll on. */
   body:has(.pos-page) .pos-grid,
@@ -933,4 +967,27 @@ input[type='search'] {
   body:has(.pos-page) .pos-actions,
   body:has(.pos-page) #pos-held,
   body:has(.pos-page) #pos-after { flex: 0 0 auto; }
+}
+
+/* A short window: the same rows with tighter boxes, and a floor under the cart
+   lines, so the whole cart column still fits above the bar without scrolling. */
+@media (min-width: 900px) and (max-height: 820px) {
+  body:has(.pos-page) .pos-post-bar { display: flex; align-items: center; gap: 10px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals { flex: 1 1 auto; min-width: 0; }
+  body:has(.pos-page) .pos-post-bar .pos-post { flex: 0 0 42%; min-width: 0; }
+  body:has(.pos-page) #pos-cart { min-height: 96px; }
+  body:has(.pos-page) .pos-checkout { gap: 4px; }
+  body:has(.pos-page) .pos-checkout > .field > select,
+  body:has(.pos-page) .pos-checkout > .field > input { height: 42px; min-height: 42px; padding: 6px 10px; }
+  body:has(.pos-page) .pos-method { min-height: 46px; padding: 4px 6px; row-gap: 2px; }
+  body:has(.pos-page) .pos-method-icon { width: 30px; height: 22px; }
+  body:has(.pos-page) .pos-payfield > input { font-size: 22px; height: 44px; min-height: 44px; padding: 6px 10px; }
+  body:has(.pos-page) .pos-quick-btn { min-height: 34px; }
+  body:has(.pos-page) .pos-post-bar { padding: 6px 0 4px; }
+  body:has(.pos-page) .pos-totals { padding: 4px 6px; }
+  body:has(.pos-page) .pos-post-bar .pos-totals .pos-total-main strong { font-size: 24px; }
+  body:has(.pos-page) .pos-post { min-height: 48px; font-size: 18px; padding: 6px 14px; }
+  body:has(.pos-page) .pos-checkout > .row-2 { flex: 1 1 60%; min-width: 0; }
+  body:has(.pos-page) .pos-checkout > .row-2 .btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+  body:has(.pos-page) .pos-checkout > details { flex: 1 1 34%; }
 }
