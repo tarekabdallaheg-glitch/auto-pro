@@ -762,3 +762,10 @@ input[type='search'] {
   .content:has(.metric-grid) { max-width: 1100px; }
   .content:has(.metric-grid) .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
+
+/* The brand mark is navy with the shop's gold; on the bright theme the gold has to stay light to read. */
+:root[data-theme='light'] .brand-mark,
+:root[data-theme='light'] .brand-mark-sm {
+  color: #f7d488;
+  border-color: rgba(247, 212, 136, 0.55);
+}
