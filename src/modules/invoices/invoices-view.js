@@ -35,6 +35,16 @@ export async function renderInvoices(root, { db }) {
     const canReturn = d.status === 'posted';
     $('#inv-detail').innerHTML = `
       <h3 class="section-title">فاتورة ${escapeHtml(d.serial)} · ${escapeHtml(STATUS_LABEL[d.status] || d.status)}</h3>
+      <div class="inv-actions">
+        <div class="row-2">
+          <button type="button" class="btn btn-ghost" data-out="pdf">حفظ PDF</button>
+          <button type="button" class="btn btn-ghost" data-out="share">مشاركة (واتساب)</button>
+          <button type="button" class="btn btn-ghost" data-out="bt80">بلوتوث 80mm</button>
+          <button type="button" class="btn btn-ghost" data-out="bt58">بلوتوث 58mm</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" data-print="a4">طباعة من المتصفح</button>
+        <p class="muted small" id="out-status"></p>
+      </div>
       <div class="form-card">
         <div class="muted small">${escapeHtml(formatDateTime(d.createdAt))} · ${escapeHtml(customer?.name || 'نقدي')}</div>
         <ul class="list">
@@ -59,14 +69,6 @@ export async function renderInvoices(root, { db }) {
           <button type="button" class="btn btn-ghost btn-block" id="ret-go">تنفيذ المرتجع</button>
           <label class="field"><span>سبب الإلغاء الكامل (مطلوب للإلغاء)</span><input id="cancel-reason" maxlength="120" /></label>
           <button type="button" class="btn btn-danger btn-block" id="cancel-go">إلغاء الفاتورة بالكامل</button>` : ''}
-        <div class="row-2">
-          <button type="button" class="btn btn-ghost" data-out="pdf">حفظ PDF</button>
-          <button type="button" class="btn btn-ghost" data-out="share">مشاركة (واتساب)</button>
-          <button type="button" class="btn btn-ghost" data-out="bt80">بلوتوث 80mm</button>
-          <button type="button" class="btn btn-ghost" data-out="bt58">بلوتوث 58mm</button>
-        </div>
-        <button type="button" class="btn btn-ghost btn-block" data-print="a4">طباعة من المتصفح</button>
-        <p class="muted small" id="out-status"></p>
       </div>`;
 
     $('#inv-detail').querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', async () => {
@@ -126,6 +128,10 @@ export async function renderInvoices(root, { db }) {
         await openDetail(id);
       } catch (err) { showToast(friendlyErrorMessage(err), 'error'); }
     });
+
+    // The output buttons sit at the top of the invoice, so bring the invoice into view as it opens.
+    const box = $('#inv-detail');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
   }
 
   $('#inv-sales').addEventListener('click', (e) => {
