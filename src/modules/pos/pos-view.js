@@ -161,10 +161,9 @@ export async function renderPos(root, { db }) {
     for (const line of state.cart) line.onHand = onHandMap.get(line.productId) || 0;
     const box = $('#pos-cart');
     if (!state.cart.length) {
-      box.innerHTML = `<li class="pos-cart-empty">
-        <span class="pos-cart-empty-icon">${SEARCH_ICON}</span>
-        <span>السلة فاضية. دوس على صنف من الشبكة عشان يضاف.</span>
-      </li>`;
+      // Empty means empty: the panel keeps its shape and shows nothing inside it. The lines
+      // appear only when a product tile is tapped.
+      box.innerHTML = '';
     } else {
       box.innerHTML = state.cart.map((l, i) => {
         const prod = state.catalog.find((c) => c.id === l.productId);
@@ -175,6 +174,7 @@ export async function renderPos(root, { db }) {
             <span class="pos-cart-icon">${v.svg}</span>
             <strong class="pos-cart-name">${escapeHtml(l.name)}</strong>
             <span class="pos-cart-meta">
+              <span class="small muted pos-cart-code">${escapeHtml(prod?.code || '')}</span>
               <span class="pos-stock ${l.onHand > 0 ? '' : 'is-out'}">متاح ${l.onHand}</span>
               <button type="button" class="pos-remove" data-rm="${i}" aria-label="حذف">✕</button>
             </span>
@@ -357,7 +357,9 @@ export async function renderPos(root, { db }) {
     if (!state.cart.length) { showToast('السلة فارغة.', 'error'); return; }
     const payments = METHODS.map(([k]) => ({ method: k, amountPiastres: parseEgpToPiastres(state.payments[k]) ?? 0 }))
       .filter((p) => p.amountPiastres > 0);
-    // Cash handed over beyond the total is change: record only what the shop keeps.
+    // Cash handed over beyond the total is change: record only what the shop keeps, and keep the
+    // cash the customer actually handed over so the invoice and the drawer can show it.
+    const cashEnteredPiastres = payments.find((p) => p.method === 'cash')?.amountPiastres ?? 0;
     const excess = payments.reduce((a, p) => a + p.amountPiastres, 0) - totals().subtotal;
     if (excess > 0) {
       const cash = payments.find((p) => p.method === 'cash');
@@ -373,6 +375,7 @@ export async function renderPos(root, { db }) {
         lines: state.cart.map((l) => ({ productId: l.productId, qty: l.qty, unitPricePiastres: l.unitPrice, discountPiastres: l.discount })),
         customerId: state.customerId || null,
         payments,
+        cashReceivedPiastres: cashEnteredPiastres,
         clientRequestId: state.requestId,
       });
       showToast(res.duplicate ? 'هذه الفاتورة مسجلة بالفعل' : `تم اعتماد ${res.serial}`, 'success');

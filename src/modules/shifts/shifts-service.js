@@ -24,6 +24,13 @@ export async function openShift(db, { openingCashPiastres = 0, cashier = '', not
   });
 }
 
+// Cash the customer handed over. New sales store it; older ones only kept the net, so fall back
+// to their cash payment rows.
+function cashReceivedOf(sale) {
+  if (Number.isInteger(sale.cashReceivedPiastres)) return sale.cashReceivedPiastres;
+  return (sale.payments || []).filter((p) => p.method === 'cash').reduce((a, p) => a + (Number(p.amountPiastres) || 0), 0);
+}
+
 // Totals for the shift window (until = now for an open shift, closedAt for a closed one).
 export async function getShiftTotals(db, shift, untilIso = null) {
   const until = untilIso || shift.closedAt || nowIso();
@@ -44,6 +51,8 @@ export async function getShiftTotals(db, shift, untilIso = null) {
     salesCount: sales.length,
     salesTotalPiastres: sales.reduce((a, s) => a + (s.originalTotalPiastres ?? s.totalPiastres ?? 0), 0),
     expensesPiastres: byType.expense?.out || 0,
+    cashReceivedPiastres: sales.reduce((a, s) => a + cashReceivedOf(s), 0),
+    changePiastres: sales.reduce((a, s) => a + (s.changePiastres || 0), 0),
     expectedCashPiastres,
   };
 }

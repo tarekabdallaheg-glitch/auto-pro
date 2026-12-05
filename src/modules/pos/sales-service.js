@@ -57,7 +57,7 @@ export function splitRefundByMethod(collected, amount) {
 }
 
 // Post a sale. `clientRequestId` makes a double-tap harmless: the same request returns the same sale.
-export async function postSale(db, { lines, customerId = null, payments = [], note = null, clientRequestId = null }) {
+export async function postSale(db, { lines, customerId = null, payments = [], note = null, clientRequestId = null, cashReceivedPiastres = null }) {
   const cleanLines = validateLines(lines);
   const cleanPayments = validatePayments(payments);
   await ensureDefaultWarehouse(db);
@@ -97,6 +97,16 @@ export async function postSale(db, { lines, customerId = null, payments = [], no
     const paid = cleanPayments.reduce((acc, p) => acc + p.amountPiastres, 0);
     const due = subtotal - paid;
     if (due < 0) throw new Error('المبلغ المدفوع أكبر من إجمالي الفاتورة.');
+    // The sale keeps the net (paidPiastres) so returns and reports stay as they were; the cash
+    // the customer handed over and the change given back are stored next to it for the drawer.
+    const cashNet = cleanPayments.filter((p) => p.method === 'cash').reduce((acc, p) => acc + p.amountPiastres, 0);
+    if (cashReceivedPiastres !== null && cashReceivedPiastres !== undefined) {
+      if (!Number.isInteger(cashReceivedPiastres) || cashReceivedPiastres < cashNet) {
+        throw new Error('المبلغ المستلم نقداً أقل من صافي النقد المسجل.');
+      }
+    }
+    const cashReceived = cashReceivedPiastres === null || cashReceivedPiastres === undefined ? cashNet : cashReceivedPiastres;
+    const change = cashReceived - cashNet;
     let customer = null;
     if (due > 0) {
       if (!customerId) throw new Error('يوجد باقٍ آجل: اختر عميلاً أولاً.');
@@ -108,6 +118,7 @@ export async function postSale(db, { lines, customerId = null, payments = [], no
     await db.sales.add({
       id: saleId, serial, status: 'posted', customerId: customerId || null, clientRequestId,
       totalPiastres: subtotal, originalTotalPiastres: subtotal, paidPiastres: paid, duePiastres: due,
+      cashReceivedPiastres: cashReceived, changePiastres: change,
       returnedPiastres: 0, cogsPiastres: cogs, grossProfitPiastres: subtotal - cogs,
       payments: cleanPayments, note, createdAt,
     });
@@ -122,8 +133,8 @@ export async function postSale(db, { lines, customerId = null, payments = [], no
     if (due > 0) {
       await db.customers.update(customerId, { balancePiastres: (customer.balancePiastres || 0) + due });
     }
-    await logAudit(db, { action: 'sale.posted', entityType: 'sale', entityId: saleId, details: { serial, total: subtotal, paid, due } });
-    return { saleId, serial, totalPiastres: subtotal, paidPiastres: paid, duePiastres: due, duplicate: false };
+    await logAudit(db, { action: 'sale.posted', entityType: 'sale', entityId: saleId, details: { serial, total: subtotal, paid, due, cashReceived, change } });
+    return { saleId, serial, totalPiastres: subtotal, paidPiastres: paid, duePiastres: due, cashReceivedPiastres: cashReceived, changePiastres: change, duplicate: false };
   });
 }
 

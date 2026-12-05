@@ -381,3 +381,19 @@ test('resolveRange covers today, week and month boundaries', () => {
   assert.deepEqual(resolveRange('all'), { from: null, to: null });
   assert.throws(() => resolveRange('x'), /فترة/);
 });
+
+test('shift totals report the cash received and the change given, and the drawer keeps the net', async () => {
+  const { db, filterId } = await setup();
+  try {
+    const { shiftId } = await openShift(db, { openingCashPiastres: 0 });
+    await postSale(db, {
+      lines: [{ productId: filterId, qty: 1, unitPricePiastres: 2000 }],
+      payments: [{ method: 'cash', amountPiastres: 2000 }],
+      cashReceivedPiastres: 3000,
+    });
+    const t = await getShiftTotals(db, await db.shifts.get(shiftId));
+    assert.equal(t.cashReceivedPiastres, 3000);
+    assert.equal(t.changePiastres, 1000);
+    assert.equal(t.expectedCashPiastres, 2000, 'the drawer holds the net, not what was handed over');
+  } finally { await dropDb(db); }
+});
