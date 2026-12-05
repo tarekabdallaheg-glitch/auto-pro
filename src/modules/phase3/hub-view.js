@@ -11,10 +11,9 @@ export async function renderPhase3Hub(root) {
     </a></li>`).join('');
 
   root.innerHTML = page('وحدات المرحلة الثالثة', `
-    <div class="banner banner-warning">
-      <strong>هذه الشاشات جديدة</strong>
-      <p class="small">لم يتم تعديل أي ملف من المرحلتين الأولى والثانية. الروابط تعمل بعد تركيب التوصيلات
-      الموجودة في ملف PHASE3-WIRING.md فقط.</p>
+    <div class="banner banner-ok">
+      <strong>وحدات المرحلة الثالثة جاهزة</strong>
+      <p class="small">الشاشات دي مربوطة بالتطبيق: موجودة في القائمة الرئيسية وفي شريط التنقل، وبتفتح أوفلاين.</p>
     </div>
     <ul class="list">${items}</ul>`);
 }
