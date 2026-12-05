@@ -8,10 +8,10 @@ import { PHASE3_ROUTES } from '../phase3/registry.js';
 const MAIN_TILES = [
   { route: 'dashboard', label: 'الرئيسية', icon: 'home' },
   { route: 'reports', label: 'التقارير', icon: 'chart' },
-  { route: 'work-orders', label: 'الصيانة وأوامر الشغل', icon: 'wrench' },
   { route: 'suppliers', label: 'الموردون', icon: 'truck' },
   { route: 'expenses', label: 'المصروفات', icon: 'receipt' },
   { route: 'shifts', label: 'الورديات', icon: 'clock' },
+  { route: 'treasury', label: 'الخزينة', icon: 'cash' },
 ];
 
 const OTHER_ROWS = [
