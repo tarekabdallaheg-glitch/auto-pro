@@ -275,6 +275,51 @@ test('phase 3 screens and the cashier', { skip, timeout: 180000 }, async (t) => 
     assert.ok(heldClosed, 'the held-invoice list closes itself after the resume');
   });
 
+  await t.test('pos: one payment field at a time, quick amounts, and the change on cash', async () => {
+    const screen = await page.open(base, 'pos');
+    await screen.waitFor("document.querySelectorAll('#pos-grid [data-add]').length === 9");
+    await screen.click('#pos-grid [data-add]');
+    await screen.waitFor("document.querySelectorAll('#pos-cart .pos-cart-row').length === 1");
+    const openFields = () => screen.evaluate("[...document.querySelectorAll('[data-field-of]')].filter((f) => !f.hidden).map((f) => f.dataset.fieldOf)");
+    const totalsText = () => screen.evaluate("document.querySelector('#pos-totals').innerText");
+    // cash is the default and it is the only amount field on screen
+    await screen.waitFor("!document.querySelector('[data-field-of=\"cash\"]').hidden");
+    assert.deepEqual(await openFields(), ['cash'], 'only the cash field is open at first');
+    // the first tap on a method puts the whole bill on it, the common case
+    await screen.click('[data-method="card"]');
+    await screen.waitFor("document.querySelector('[data-pay=\"card\"]').value !== ''");
+    assert.deepEqual(await openFields(), ['card'], 'the card field replaces the cash field');
+    const cardFilled = await screen.evaluate("document.querySelector('[data-pay=\"card\"]').value");
+    const bill = Number(cardFilled);
+    assert.ok(bill > 0, `the card field should start at the bill, got ${cardFilled}`);
+    assert.ok((await totalsText()).includes('المبلغ مضبوط'), 'the whole bill on one method reads as settled');
+    // the quick buttons add up from what the field holds, and the method button shows the amount
+    await screen.click('[data-quick="clear"]');
+    await screen.waitFor("document.querySelector('[data-pay=\"card\"]').value === ''");
+    await screen.click('[data-quick="200"]');
+    await screen.click('[data-quick="200"]');
+    const twoTaps = await screen.evaluate("document.querySelector('[data-pay=\"card\"]').value");
+    assert.equal(twoTaps, '400.00', `two +200 taps should read 400.00, got ${twoTaps}`);
+    const cardChip = await screen.evaluate("document.querySelector('[data-amount-of=\"card\"]').textContent");
+    assert.ok(cardChip.includes('400.00'), `the card button carries its amount: ${cardChip}`);
+    // a second method picks up only what is still unpaid
+    await screen.click('[data-method="cash"]');
+    await screen.waitFor("document.querySelector('[data-pay=\"cash\"]').value !== ''");
+    const cashFilled = await screen.evaluate("document.querySelector('[data-pay=\"cash\"]').value");
+    assert.equal(Number(cashFilled), bill - 400, `cash should fill the ${bill - 400} the card left`);
+    assert.ok((await totalsText()).includes('المبلغ مضبوط'), 'the two methods together cover the bill');
+    // clear the card again, then overpay the cash: the change the cashier hands back shows
+    await screen.click('[data-method="card"]');
+    await screen.click('[data-quick="clear"]');
+    await screen.waitFor("document.querySelector('[data-pay=\"card\"]').value === ''");
+    await screen.click('[data-method="cash"]');
+    await screen.type('[data-pay="cash"]', (bill + 200).toFixed(2));
+    await screen.waitFor("(document.querySelector('#pos-totals')||{}).innerText.includes('الباقي للعميل')");
+    const totals = await totalsText();
+    assert.ok(totals.includes('المدفوع'), `the paid line:\n${totals}`);
+    assert.ok(totals.includes('200.00'), `paying ${bill + 200} against ${bill} leaves 200.00:\n${totals}`);
+  });
+
   await t.test('invoice: the printed page carries the brand mark and the right figures', async () => {
     const screen = await page.open(base, 'invoice-a4');
     const inner = await screen.evaluate("document.querySelector('#invoice-frame').contentDocument.body.innerText");

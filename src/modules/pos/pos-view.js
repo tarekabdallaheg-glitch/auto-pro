@@ -11,7 +11,17 @@ import { loadInvoiceForOutput, savePdf, sharePdf, printBluetooth } from '../invo
 import { showToast } from '../../components/notifications/toast.js';
 import { confirmModal } from '../../components/modals/confirm-modal.js';
 
-const METHODS = [['cash', 'نقدي'], ['card', 'بطاقة'], ['transfer', 'InstaPay/تحويل'], ['wallet', 'محفظة']];
+const METHODS = [['cash', 'نقدي'], ['card', 'بطاقة'], ['transfer', 'InstaPay'], ['wallet', 'محفظة']];
+const METHOD_HUE = { cash: 145, card: 212, transfer: 275, wallet: 24 };
+// Colourful generic payment marks, drawn inline. They look like what they stand for (banknote, bank card,
+// instant-transfer badge, mobile wallet) without copying any official logo.
+const METHOD_GLYPH = {
+  cash: `<svg viewBox="0 0 48 32"><rect x="1.5" y="3" width="45" height="26" rx="4" fill="#3fbf6f" stroke="#1d7a43" stroke-width="2"/><rect x="5" y="6.5" width="38" height="19" rx="2.5" fill="none" stroke="#b7f0c9" stroke-width="1"/><circle cx="24" cy="16" r="6.5" fill="#e9fbe9" stroke="#1d7a43" stroke-width="1.5"/><text x="24" y="19.6" text-anchor="middle" font-size="9" font-weight="700" fill="#1d7a43" font-family="Arial">E£</text><circle cx="9" cy="16" r="2" fill="#b7f0c9"/><circle cx="39" cy="16" r="2" fill="#b7f0c9"/></svg>`,
+  card: `<svg viewBox="0 0 48 32"><defs><linearGradient id="pmc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b5fd9"/><stop offset="1" stop-color="#14307a"/></linearGradient></defs><rect x="1.5" y="2.5" width="45" height="27" rx="4.5" fill="url(#pmc)"/><rect x="6" y="8" width="9" height="7" rx="1.6" fill="#f2c94c"/><path d="M6 11.5h9M10.5 8v7" stroke="#b8902a" stroke-width=".8"/><circle cx="31" cy="21" r="5.2" fill="#eb3b3b" opacity=".95"/><circle cx="37" cy="21" r="5.2" fill="#f7a41d" opacity=".9"/><rect x="6" y="19" width="14" height="2.2" rx="1.1" fill="#fff" opacity=".6"/><rect x="6" y="23" width="9" height="2" rx="1" fill="#fff" opacity=".4"/></svg>`,
+  transfer: `<svg viewBox="0 0 48 32"><defs><linearGradient id="pmi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a24bff"/><stop offset="1" stop-color="#5b1fc4"/></linearGradient></defs><rect x="1.5" y="1.5" width="45" height="29" rx="8" fill="url(#pmi)"/><path d="M27 5 15 18h8l-3 9 13-14h-8z" fill="#ffd54a" stroke="#fff3b0" stroke-width=".8" stroke-linejoin="round"/><path d="M34 9h6m-3-3 3 3-3 3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  wallet: `<svg viewBox="0 0 48 32"><rect x="3" y="6" width="38" height="22" rx="5" fill="#e0793a" stroke="#8a3f12" stroke-width="1.6"/><path d="M6 6.5 33 3.5a3 3 0 0 1 3.3 3" fill="#f7b267" stroke="#8a3f12" stroke-width="1.4"/><rect x="29" y="12" width="17" height="10" rx="4" fill="#ffd9a8" stroke="#8a3f12" stroke-width="1.6"/><circle cx="35" cy="17" r="1.9" fill="#8a3f12"/><rect x="7" y="10" width="14" height="2" rx="1" fill="#fff" opacity=".35"/></svg>`,
+};
+const QUICK = [50, 100, 200, 500];
 
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>';
 
@@ -19,7 +29,7 @@ export async function renderPos(root, { db }) {
   const state = {
     cart: [], customerId: '', payments: { cash: '', card: '', transfer: '', wallet: '' },
     busy: false, requestId: null, lastSaleId: null,
-    catalog: [], catNames: new Map(), activeCat: 'all', term: '',
+    catalog: [], catNames: new Map(), activeCat: 'all', term: '', method: 'cash',
   };
 
   root.innerHTML = `
@@ -57,14 +67,26 @@ export async function renderPos(root, { db }) {
                 <button type="button" class="btn btn-small btn-ghost" id="new-cust-save">حفظ</button>
               </div>
             </details>
-            <div class="pay-grid">
+            <div class="pos-methods">
               ${METHODS.map(([k, label]) => `
-                <label class="field"><span>${label} (ج.م)</span>
-                  <input inputmode="decimal" data-pay="${k}" placeholder="0" /></label>`).join('')}
+                <button type="button" class="pos-method ${k === 'cash' ? 'is-on' : ''}" style="--h:${METHOD_HUE[k]}" data-method="${k}">
+                  <span class="pos-method-icon">${METHOD_GLYPH[k]}</span>
+                  <span class="pos-method-label">${label}</span>
+                  <span class="pos-method-amount" data-amount-of="${k}"></span>
+                </button>`).join('')}
             </div>
-            <button type="button" class="btn btn-ghost btn-block pos-exact" id="pos-pay-exact">الباقي نقدًا</button>
-            <div class="totals-box pos-totals" id="pos-totals"></div>
+            ${METHODS.map(([k, label]) => `
+              <label class="field pos-payfield" data-field-of="${k}" ${k === 'cash' ? '' : 'hidden'}>
+                <span>المبلغ ${label} (ج.م)</span>
+                <input inputmode="decimal" data-pay="${k}" placeholder="0" />
+              </label>`).join('')}
+            <div class="pos-quick">
+              <button type="button" class="pos-quick-btn is-exact" data-quick="exact">المتبقي كله</button>
+              ${QUICK.map((v) => `<button type="button" class="pos-quick-btn" data-quick="${v}">+${v}</button>`).join('')}
+              <button type="button" class="pos-quick-btn is-clear" data-quick="clear">مسح</button>
+            </div>
             <div class="pos-post-bar">
+              <div class="totals-box pos-totals" id="pos-totals"></div>
               <button type="button" class="btn btn-primary btn-block pos-post" id="pos-post">اعتماد الفاتورة</button>
             </div>
             <div class="row-2">
@@ -103,12 +125,21 @@ export async function renderPos(root, { db }) {
 
   function renderTotals() {
     const t = totals();
-    const warn = t.due < 0 ? `<p class="error-line">المدفوع أكبر من الإجمالي</p>` : '';
-    const credit = t.due > 0 ? `<p class="muted small">باقي ${escapeHtml(formatMoney(t.due))} سيُسجَّل آجلاً على العميل${state.customerId ? '' : ' (اختر عميلاً)'}</p>` : '';
+    const change = t.due < 0 ? -t.due : 0;
+    let status = '';
+    if (!state.cart.length) status = '';
+    else if (change > 0) status = `<div class="pos-change">الباقي للعميل <strong>${escapeHtml(formatMoney(change))}</strong></div>`;
+    else if (t.due > 0 && t.paid > 0) status = `<div class="pos-due">باقي ${escapeHtml(formatMoney(t.due))}${state.customerId ? ' آجل على العميل' : ' (اختر عميلاً للآجل)'}</div>`;
+    else if (t.due === 0 && t.paid > 0) status = `<div class="pos-exactok">المبلغ مضبوط ✓</div>`;
     $('#pos-totals').innerHTML = `
       <div class="pos-total-main"><span>الإجمالي</span><strong>${escapeHtml(formatMoney(t.subtotal))}</strong></div>
-      <div><span>المدفوع</span><span>${escapeHtml(formatMoney(t.paid))}</span></div>
-      ${warn}${credit}`;
+      ${t.paid > 0 ? `<div class="pos-paid"><span>المدفوع</span><span>${escapeHtml(formatMoney(t.paid))}</span></div>` : ''}
+      ${status}`;
+    for (const [k] of METHODS) {
+      const v = parseEgpToPiastres(state.payments[k]) ?? 0;
+      const el = root.querySelector(`[data-amount-of="${k}"]`);
+      if (el) el.textContent = v > 0 ? formatMoney(v) : '';
+    }
   }
 
   // The little summary that follows the cashier on a phone: how many items, how much, one tap to the cart.
@@ -134,10 +165,14 @@ export async function renderPos(root, { db }) {
         <span>السلة فاضية. دوس على صنف من الشبكة عشان يضاف.</span>
       </li>`;
     } else {
-      box.innerHTML = state.cart.map((l, i) => `
-        <li class="cart-row pos-cart-row">
+      box.innerHTML = state.cart.map((l, i) => {
+        const prod = state.catalog.find((c) => c.id === l.productId);
+        const v = itemVisual(l.name, state.catNames.get(prod?.categoryId));
+        return `
+        <li class="cart-row pos-cart-row" style="--h:${v.hue}">
           <div class="cart-head">
-            <strong>${escapeHtml(l.name)}</strong>
+            <span class="pos-cart-icon">${v.svg}</span>
+            <strong class="pos-cart-name">${escapeHtml(l.name)}</strong>
             <span class="pos-cart-meta">
               <span class="pos-stock ${l.onHand > 0 ? '' : 'is-out'}">متاح ${l.onHand}</span>
               <button type="button" class="pos-remove" data-rm="${i}" aria-label="حذف">✕</button>
@@ -150,8 +185,9 @@ export async function renderPos(root, { db }) {
             <label class="mini"><span>السعر</span><input data-price="${i}" inputmode="decimal" value="${(l.unitPrice / 100).toFixed(2)}" /></label>
             <label class="mini"><span>خصم</span><input data-disc="${i}" inputmode="decimal" value="${(l.discount / 100).toFixed(2)}" /></label>
           </div>
-          <div class="pos-line-total">الإجمالي: ${escapeHtml(formatMoney(lineTotal(l)))}</div>
-        </li>`).join('');
+          <div class="pos-line-total"><span>${l.qty} × ${escapeHtml(formatMoney(l.unitPrice))}</span><strong>${escapeHtml(formatMoney(lineTotal(l)))}</strong></div>
+        </li>`;
+      }).join('');
     }
     renderTotals();
     renderJump();
@@ -236,16 +272,45 @@ export async function renderPos(root, { db }) {
     renderCart();
   }
 
-  // One tap for the common case: put the rest of the bill on cash.
-  function fillExact() {
-    const t = totals();
-    const other = Object.entries(state.payments)
-      .filter(([k]) => k !== 'cash')
-      .reduce((a, [, v]) => a + (parseEgpToPiastres(v) ?? 0), 0);
-    const need = Math.max(0, t.subtotal - other);
-    state.payments.cash = (need / 100).toFixed(2);
-    const el = root.querySelector('[data-pay="cash"]');
-    if (el) el.value = state.payments.cash;
+  function setMethod(k) {
+    state.method = k;
+    root.querySelectorAll('[data-method]').forEach((b) => b.classList.toggle('is-on', b.dataset.method === k));
+    root.querySelectorAll('[data-field-of]').forEach((f) => { f.hidden = f.dataset.fieldOf !== k; });
+    const input = root.querySelector(`[data-pay="${k}"]`);
+    // First tap on an empty method puts the rest of the bill on it, the common case.
+    if (input && !String(input.value).trim() && state.cart.length) quick('exact');
+    else renderTotals();
+    keepFieldInView(k);
+  }
+
+  // The totals bar sticks to the bottom of the panel, so nudge the amount field clear of it.
+  function keepFieldInView(k) {
+    const field = root.querySelector(`[data-field-of="${k}"]`);
+    if (!field || typeof field.scrollIntoView !== 'function') return;
+    const run = () => {
+      const bar = root.querySelector('.pos-post-bar');
+      const box = field.getBoundingClientRect();
+      const limit = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+      if (box.bottom > limit - 8 || box.top < 8) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else run();
+  }
+
+  function writeAmount(k, piastres) {
+    state.payments[k] = piastres > 0 ? (piastres / 100).toFixed(2) : '';
+    const el = root.querySelector(`[data-pay="${k}"]`);
+    if (el) el.value = state.payments[k];
+  }
+
+  function quick(kind) {
+    const k = state.method;
+    const current = parseEgpToPiastres(state.payments[k]) ?? 0;
+    const others = METHODS.filter(([m]) => m !== k)
+      .reduce((a, [m]) => a + (parseEgpToPiastres(state.payments[m]) ?? 0), 0);
+    if (kind === 'clear') writeAmount(k, 0);
+    else if (kind === 'exact') writeAmount(k, Math.max(0, totals().subtotal - others));
+    else writeAmount(k, current + Number(kind) * 100);
     renderTotals();
   }
 
@@ -288,6 +353,14 @@ export async function renderPos(root, { db }) {
     if (!state.cart.length) { showToast('السلة فارغة.', 'error'); return; }
     const payments = METHODS.map(([k]) => ({ method: k, amountPiastres: parseEgpToPiastres(state.payments[k]) ?? 0 }))
       .filter((p) => p.amountPiastres > 0);
+    // Cash handed over beyond the total is change: record only what the shop keeps.
+    const excess = payments.reduce((a, p) => a + p.amountPiastres, 0) - totals().subtotal;
+    if (excess > 0) {
+      const cash = payments.find((p) => p.method === 'cash');
+      if (!cash || cash.amountPiastres < excess) { showToast('المدفوع أكبر من الإجمالي', 'error'); return; }
+      cash.amountPiastres -= excess;
+      if (cash.amountPiastres === 0) payments.splice(payments.indexOf(cash), 1);
+    }
     state.busy = true;
     $('#pos-post').disabled = true;
     state.requestId ||= crypto.randomUUID();
@@ -303,6 +376,7 @@ export async function renderPos(root, { db }) {
       state.payments = { cash: '', card: '', transfer: '', wallet: '' };
       state.requestId = null;
       root.querySelectorAll('[data-pay]').forEach((el) => { el.value = ''; });
+      setMethod('cash');
       $('#pos-search').value = '';
       state.term = '';
       await loadCatalog();
@@ -353,7 +427,8 @@ export async function renderPos(root, { db }) {
   $('#pos-jump').addEventListener('click', () => {
     $('#pos-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#pos-pay-exact').addEventListener('click', fillExact);
+  root.querySelectorAll('[data-method]').forEach((b) => b.addEventListener('click', () => setMethod(b.dataset.method)));
+  root.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => quick(b.dataset.quick)));
   $('#pos-clear').addEventListener('click', async () => {
     if (!state.cart.length) return;
     const ok = await confirmModal({ title: 'إفراغ السلة', message: 'هتتشال كل الأصناف من السلة. متابعة؟', confirmText: 'إفراغ' });
@@ -452,6 +527,11 @@ export async function renderPos(root, { db }) {
   await loadCustomers();
   await loadCatalog();
   renderCart();
+  // The floating cart pill is only useful while the cart is off screen.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => $('#pos-jump').classList.toggle('is-away', entry.isIntersecting), { threshold: 0.25 })
+      .observe($('#pos-panel'));
+  }
   // A cashier on a tablet or desktop scans with a keyboard, so the search box starts focused there.
   if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) $('#pos-search').focus();
 }
